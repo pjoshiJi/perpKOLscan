@@ -1,0 +1,16 @@
+[Unit]
+Description=perpKOLscan Daily SocialFi & KOL Wallet Discovery + Hyperliquid Position Rescan
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=TZ=UTC
+Environment=SCAN_LIMIT=2500
+Environment=SCAN_WORKERS=10
+WorkingDirectory=/workspace/perpKOLscan
+ExecStart=/bin/bash /workspace/perpKOLscan/pipeline/run_daily.sh
+TimeoutStartSec=1800
+Nice=12
+StandardOutput=append:/workspace/perpKOLscan/pipeline/daily.log
+StandardError=append:/workspace/perpKOLscan/pipeline/daily.log

@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f4efe4;
+  --paper-card: #faf7f0;
+  --paper-tint: #ebe4d4;
+  --ink: #141413;
+  --ink-muted: #59554b;
+  --riso-green: #0d8259;
+  --riso-green-tint: #ddf2e9;
+  --riso-red: #df3b2a;
+  --riso-red-tint: #fce4e1;
+  --riso-blue: #1c4ed8;
+  --riso-blue-tint: #e1ebfc;
+  --riso-amber: #c77a14;
+  --riso-amber-tint: #fbf0db;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle archival risograph paper grain + halftone header texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.035;
+  background-image: radial-gradient(var(--ink) 0.75px, transparent 0.75px);
+  background-size: 10px 10px;
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Risograph tactile print card */
+.riso-card {
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0px var(--ink);
+  border-radius: 4px;
+}
+
+.riso-card-flat {
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+}
+
+.riso-btn {
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0px var(--ink);
+  border-radius: 3px;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.riso-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--ink);
+}
+
+.riso-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--ink);
+}
+
+/* Halftone dot strip accent */
+.halftone-bar {
+  background-image: radial-gradient(rgba(20, 20, 19, 0.22) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+
+/* Horizontal scrollbar polish for mobile coin strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riso-btn,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

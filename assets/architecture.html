@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>perpKOLscan — Daily SocialFi Discovery &amp; Rescan Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f4efe4;
+    color: #141413;
+    font-family: "Space Grotesk", "Geist", system-ui, -apple-system, sans-serif;
+    padding: 36px 24px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .page { width: 100%; max-width: 1040px; }
+  .eyebrow {
+    font-family: "IBM Plex Mono", "Geist Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #59554b;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+  .diagram-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1.5px solid #141413;
+    background: #faf7f0;
+    border-radius: 6px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 960px;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="eyebrow">ARCHITECTURE &amp; DAILY PIPELINE • SYSTEMD AUTOMATION</div>
+  <h1>Daily SocialFi Discovery &amp; Hyperliquid Rescan</h1>
+  <div class="diagram-wrap">
+    <svg id="perpkolscan-arch-svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="perpkolscan-arch-title perpkolscan-arch-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="perpkolscan-arch-title">perpKOLscan Daily SocialFi Discovery and Hyperliquid Rescan Pipeline</title>
+      <desc id="perpkolscan-arch-desc">Data flow from SocialFi KOL wallet sources through daily roster sync and bot screening, Hyperliquid live position rescan, divergence and liquidation analytics, atomic JSON snapshots, to the static frontend.</desc>
+      <defs>
+        <pattern id="dotgrid" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="0.8" fill="#141413" fill-opacity="0.12" />
+        </pattern>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1 L 9 5 L 1 9 z" fill="#59554b" />
+        </marker>
+        <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1 L 9 5 L 1 9 z" fill="#df3b2a" />
+        </marker>
+        <marker id="arrow-link" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1 L 9 5 L 1 9 z" fill="#1c4ed8" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="960" height="460" fill="#faf7f0" />
+      <rect x="0" y="0" width="960" height="460" fill="url(#dotgrid)" />
+
+      <!-- Zone: Daily VPS Systemd Pipeline -->
+      <rect x="24" y="24" width="636" height="352" rx="6" fill="#f4efe4" fill-opacity="0.72" stroke="#141413" stroke-opacity="0.28" stroke-dasharray="5,4" />
+      <text x="40" y="46" font-family="ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.1em" fill="#59554b">VPS SYSTEMD TIMER • DAILY 04:15 UTC (FLOCK + UNATTENDED)</text>
+
+      <!-- Orthogonal Connectors (drawn BEFORE nodes) -->
+      <line x1="256" y1="120" x2="352" y2="120" stroke="#59554b" stroke-width="1.6" marker-end="url(#arrow)" />
+      <rect x="272" y="96" width="64" height="16" fill="#f4efe4" />
+      <text x="304" y="108" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#59554b">CSV + JSON</text>
+
+      <line x1="472" y1="164" x2="472" y2="244" stroke="#df3b2a" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+      <rect x="484" y="194" width="104" height="18" fill="#f4efe4" />
+      <text x="536" y="206" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#df3b2a">39.8K WALLETS</text>
+
+      <line x1="256" y1="292" x2="352" y2="292" stroke="#1c4ed8" stroke-width="1.6" marker-end="url(#arrow-link)" />
+      <rect x="268" y="268" width="72" height="16" fill="#f4efe4" />
+      <text x="304" y="280" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#1c4ed8">HTTPS POST</text>
+
+      <line x1="592" y1="292" x2="704" y2="292" stroke="#df3b2a" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+      <rect x="610" y="268" width="80" height="16" fill="#faf7f0" />
+      <text x="650" y="280" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#df3b2a">LAST-GOOD</text>
+
+      <line x1="816" y1="244" x2="816" y2="164" stroke="#59554b" stroke-width="1.6" marker-end="url(#arrow)" />
+      <rect x="826" y="194" width="96" height="18" fill="#faf7f0" />
+      <text x="874" y="206" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#59554b">STATIC FETCH</text>
+
+      <!-- NODE 1 -->
+      <rect x="48" y="76" width="208" height="88" rx="6" fill="#faf7f0" />
+      <rect x="48" y="76" width="208" height="88" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.5" />
+      <rect x="60" y="88" width="56" height="16" rx="2" fill="#ebe4d4" />
+      <text x="66" y="99" font-family="ui-monospace, monospace" font-size="9" font-weight="500" fill="#141413">SOURCES</text>
+      <text x="60" y="124" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#141413">SocialFi &amp; KOL Lists</text>
+      <text x="60" y="144" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">FOMO • pump.fun • KOLScan</text>
+
+      <!-- NODE 2 -->
+      <rect x="352" y="76" width="240" height="88" rx="6" fill="#faf7f0" />
+      <rect x="352" y="76" width="240" height="88" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.5" />
+      <rect x="364" y="88" width="68" height="16" rx="2" fill="#ddf2e9" />
+      <text x="370" y="99" font-family="ui-monospace, monospace" font-size="9" font-weight="500" fill="#0d8259">STAGE 1</text>
+      <text x="364" y="124" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#141413">sync_socialfi_roster.py</text>
+      <text x="364" y="144" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">dedup • cohort split • bot screen</text>
+
+      <!-- NODE 3 -->
+      <rect x="48" y="248" width="208" height="88" rx="6" fill="#faf7f0" />
+      <rect x="48" y="248" width="208" height="88" rx="6" fill="#e1ebfc" stroke="#1c4ed8" stroke-width="1.5" />
+      <rect x="60" y="260" width="68" height="16" rx="2" fill="#ffffff" />
+      <text x="66" y="271" font-family="ui-monospace, monospace" font-size="9" font-weight="500" fill="#1c4ed8">PUBLIC API</text>
+      <text x="60" y="296" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#141413">Hyperliquid Info API</text>
+      <text x="60" y="316" font-family="ui-monospace, monospace" font-size="10" fill="#1c4ed8">allMids + clearinghouseState</text>
+
+      <!-- NODE 4 -->
+      <rect x="352" y="248" width="240" height="88" rx="6" fill="#faf7f0" />
+      <rect x="352" y="248" width="240" height="88" rx="6" fill="#fce4e1" stroke="#df3b2a" stroke-width="1.8" />
+      <rect x="364" y="260" width="84" height="16" rx="2" fill="#df3b2a" />
+      <text x="370" y="271" font-family="ui-monospace, monospace" font-size="9" font-weight="500" fill="#ffffff">STAGE 2 CORE</text>
+      <text x="364" y="296" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#141413">rescan_kols.py Engine</text>
+      <text x="364" y="316" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">divergence • entry • liqs • flips</text>
+
+      <!-- NODE 5 -->
+      <rect x="704" y="248" width="224" height="88" rx="6" fill="#faf7f0" />
+      <rect x="704" y="248" width="224" height="88" rx="6" fill="#ffffff" stroke="#141413" stroke-width="1.5" />
+      <rect x="716" y="260" width="76" height="16" rx="2" fill="#ebe4d4" />
+      <text x="722" y="271" font-family="ui-monospace, monospace" font-size="9" font-weight="500" fill="#141413">SNAPSHOTS</text>
+      <text x="716" y="296" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#141413">data/*.json Artifacts</text>
+      <text x="716" y="316" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">kol_snapshot • meter • meta</text>
+
+      <!-- NODE 6 -->
+      <rect x="704" y="76" width="224" height="88" rx="6" fill="#faf7f0" />
+      <rect x="704" y="76" width="224" height="88" rx="6" fill="#ddf2e9" stroke="#0d8259" stroke-width="1.8" />
+      <rect x="716" y="88" width="84" height="16" rx="2" fill="#0d8259" />
+      <text x="722" y="99" font-family="ui-monospace, monospace" font-size="9" font-weight="500" fill="#ffffff">TRADER UI</text>
+      <text x="716" y="124" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#141413">perpKOLscan App</text>
+      <text x="716" y="144" font-family="ui-monospace, monospace" font-size="10" fill="#0d8259">React • Risograph • Zero Backend</text>
+
+      <!-- Bottom Legend -->
+      <line x1="24" y1="404" x2="936" y2="404" stroke="#141413" stroke-opacity="0.18" />
+      <rect x="24" y="420" width="12" height="12" rx="2" fill="#fce4e1" stroke="#df3b2a" stroke-width="1.5" />
+      <text x="44" y="430" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">Core Rescan &amp; Analytics</text>
+      <rect x="220" y="420" width="12" height="12" rx="2" fill="#e1ebfc" stroke="#1c4ed8" stroke-width="1.5" />
+      <text x="240" y="430" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">External Public API</text>
+      <rect x="404" y="420" width="12" height="12" rx="2" fill="#ddf2e9" stroke="#0d8259" stroke-width="1.5" />
+      <text x="424" y="430" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">Static Trader Frontend</text>
+      <rect x="608" y="420" width="12" height="12" rx="2" fill="#ffffff" stroke="#141413" stroke-width="1.5" />
+      <text x="628" y="430" font-family="ui-monospace, monospace" font-size="10" fill="#59554b">Local Pipeline Stage / Store</text>
+    </svg>
+  </div>
+</div>
+</body>
+</html>

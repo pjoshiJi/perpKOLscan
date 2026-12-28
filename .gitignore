@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+*.tsbuildinfo
+pipeline/state/
+pipeline/daily.log
+.vite/

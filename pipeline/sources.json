@@ -1,0 +1,19 @@
+{
+  "description": "Public SocialFi & KOL wallet list sources for daily roster sync",
+  "local_sources": {
+    "base_dir": "/workspace/kol-traders",
+    "active_csv": "socialfi_traders.csv",
+    "money_making_csv": "private-socialfi-meter/money_making.csv",
+    "loss_making_csv": "private-socialfi-meter/loss_making.csv",
+    "mm_bots_csv": "private-socialfi-meter/mm_bots.csv",
+    "unclassified_csv": "private-socialfi-meter/unclassified.csv",
+    "linked_evm_csv": "parts/pump-kolscan/linked_evm_deduplicated.csv"
+  },
+  "public_feeds": [
+    {
+      "name": "insider-live-kols",
+      "url": "https://raw.githubusercontent.com/paultallant16-sketch/insider-live/main/docs/data/kols.json",
+      "enabled": true
+    }
+  ]
+}

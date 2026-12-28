@@ -1,0 +1,11 @@
+[Unit]
+Description=Run perpKOLscan daily SocialFi discovery and Hyperliquid rescan
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+RandomizedDelaySec=180
+Persistent=true
+Unit=perpkolscan-daily.service
+
+[Install]
+WantedBy=timers.target

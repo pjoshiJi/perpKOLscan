@@ -1,0 +1,44 @@
+{
+  "updated_at": "2026-12-28T05:33:40Z",
+  "total_wallets": 39882,
+  "sharp_wallets": 19243,
+  "fade_wallets": 14521,
+  "unclassified_wallets": 6118,
+  "screened_bots": 5,
+  "named_kols": 3488,
+  "verified_x_handles": 477,
+  "top_platforms": [
+    [
+      "FOMO perps",
+      18393
+    ],
+    [
+      "pump.fun perps",
+      17768
+    ],
+    [
+      "Hyperliquid leaderboard",
+      1480
+    ],
+    [
+      "stupidmoney.ai (FOMO traders); FOMO",
+      610
+    ],
+    [
+      "GMGN",
+      539
+    ],
+    [
+      "FOMO",
+      522
+    ],
+    [
+      "stupidmoney.ai (pump.fun traders); pump.fun",
+      241
+    ],
+    [
+      "kolscan",
+      148
+    ]
+  ]
+}

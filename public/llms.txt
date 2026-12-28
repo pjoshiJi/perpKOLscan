@@ -1,0 +1,15 @@
+# perpKOLscan
+
+> Open-source Hyperliquid perpetuals positioning radar for SocialFi and KOL wallets.
+
+## What it computes
+- Sharp vs Losing KOL Divergence Meter: compares consistently profitable KOLs against historically underwater KOLs per coin and outputs SMART KOLs ALIGNED, FADE CROWDED KOLs, or NO EDGE — WAIT.
+- Entry-Price & Chasing Check: size-weighted average entry price of Sharp KOLs vs live Hyperliquid mark price.
+- Liquidation / Pain Clusters: real liquidationPx buckets showing where tracked longs get flushed and shorts get squeezed.
+- Fresh Moves & Bias Flips: snapshot-to-snapshot position opens, flips, size-ups, and closes.
+- Follow vs Fade Screener: searchable roster of active Sharp and Inverse-Indicator KOLs with live positions.
+
+## Data files
+- /data/kol_snapshot.json
+- /data/meter.json
+- /data/meta.json

@@ -22,7 +22,7 @@ export default function App() {
 
   useEffect(() => {
     let alive = true;
-    fetch("./data/kol_snapshot.json")
+    fetch(`${import.meta.env.BASE_URL}data/kol_snapshot.json`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();

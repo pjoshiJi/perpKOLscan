@@ -1,0 +1,11 @@
+[Unit]
+Description=Run perpKOLscan incremental SocialFi wallet discovery every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+RandomizedDelaySec=60
+Persistent=true
+Unit=perpkolscan-discover.service
+
+[Install]
+WantedBy=timers.target

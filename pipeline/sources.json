@@ -1,18 +1,32 @@
 {
-  "description": "Public SocialFi & KOL wallet list sources for daily roster sync",
+  "description": "Active SocialFi & KOL wallet discovery sources (local collectors + live public APIs)",
   "local_sources": {
     "base_dir": "/workspace/kol-traders",
+    "combined_csv": "kol_traders.csv",
     "active_csv": "socialfi_traders.csv",
+    "inactive_csv": "socialfi_traders_inactive.csv",
     "money_making_csv": "private-socialfi-meter/money_making.csv",
     "loss_making_csv": "private-socialfi-meter/loss_making.csv",
     "mm_bots_csv": "private-socialfi-meter/mm_bots.csv",
     "unclassified_csv": "private-socialfi-meter/unclassified.csv",
     "linked_evm_csv": "parts/pump-kolscan/linked_evm_deduplicated.csv"
   },
+  "hyperliquid_builders": {
+    "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17": "FOMO perps",
+    "0x95985ed24b5d1047cd09c380c7d9cb7d6f2c22ae": "Pumpfun perps"
+  },
+  "hyperliquid_leaderboard_url": "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard",
   "public_feeds": [
     {
       "name": "insider-live-kols",
+      "platform": "KOLScan",
       "url": "https://raw.githubusercontent.com/paultallant16-sketch/insider-live/main/docs/data/kols.json",
+      "enabled": true
+    },
+    {
+      "name": "kol-quest-leaderboard",
+      "platform": "KOLScan",
+      "url": "https://raw.githubusercontent.com/nirholas/kol-quest/main/output/kolscan-leaderboard.json",
       "enabled": true
     }
   ]

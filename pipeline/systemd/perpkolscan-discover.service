@@ -1,0 +1,15 @@
+[Unit]
+Description=perpKOLscan Incremental SocialFi & KOL Wallet Discovery + Name Enrichment
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=TZ=UTC
+Environment=DISCOVER_PROFILE_BATCH=40
+WorkingDirectory=/workspace/perpKOLscan
+ExecStart=/bin/bash /workspace/perpKOLscan/pipeline/run_discover.sh
+TimeoutStartSec=300
+Nice=15
+StandardOutput=append:/workspace/perpKOLscan/pipeline/discover.log
+StandardError=append:/workspace/perpKOLscan/pipeline/discover.log

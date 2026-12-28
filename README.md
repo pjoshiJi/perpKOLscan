@@ -3,34 +3,51 @@
 </p>
 
 <p align="center">
+  <a href="https://pjoshiji.github.io/perpKOLscan/"><img src="https://img.shields.io/badge/Live%20App-pjoshiji.github.io%2FperpKOLscan-0d8259?style=flat-square" alt="Live App" /></a>
   <img src="https://img.shields.io/badge/Python-3.11+-141413?style=flat-square&logo=python&logoColor=faf7f0" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/TypeScript-5.8-1c4ed8?style=flat-square&logo=typescript&logoColor=ffffff" alt="TypeScript" />
   <img src="https://img.shields.io/badge/React-19-0d8259?style=flat-square&logo=react&logoColor=ffffff" alt="React 19" />
-  <img src="https://img.shields.io/badge/Hyperliquid-Public%20API-df3b2a?style=flat-square" alt="Hyperliquid Public API" />
-  <img src="https://img.shields.io/badge/Pipeline-Daily%20systemd-141413?style=flat-square" alt="Daily systemd pipeline" />
+  <img src="https://img.shields.io/badge/Pipeline-Auto%20Discovery%20%2B%20Daily%20Rescan-df3b2a?style=flat-square" alt="Auto Discovery Pipeline" />
   <img src="https://img.shields.io/badge/License-MIT-59554b?style=flat-square" alt="MIT License" />
 </p>
 
-**perpKOLscan** is an open-source Hyperliquid perpetuals positioning radar that splits **historically profitable Sharp KOLs** from **underwater/losing SocialFi KOLs** — giving perp traders a plain-English verdict, an entry-price chasing check, real liquidation pain clusters, and instant wallet receipt lookup in a tactile risograph print interface.
+### Live App: [https://pjoshiji.github.io/perpKOLscan/](https://pjoshiji.github.io/perpKOLscan/)
+
+**perpKOLscan** is an open-source Hyperliquid perpetuals positioning radar that splits **historically profitable Sharp KOLs** from **underwater/losing SocialFi KOLs** — giving perp traders a plain-English verdict, an entry-price chasing check, real liquidation pain clusters, and instant wallet receipt lookup in a tactile risograph print interface. Data snapshots, this README, and the live GitHub Pages site auto-update daily.
 
 ---
 
 ## Live Snapshot Stats
 
-*Latest verified rescan: `2026-12-28 05:38 UTC` (`11:08 AM IST`)*
+<!-- LIVE_STATS_START -->
+*Latest verified rescan: `2026-12-28 05:38 UTC` (`2026-12-28 11:08 AM IST`)*
 
 | Metric | Value |
 | :--- | ---: |
-| **SocialFi & KOL Universe Tracked** | **39,882** wallets (3,488 named, 477 X handles) |
-| **Cohort Breakdown** | **19,243** Sharp (profitable) · **14,521** Fade (losing) · **5** MM/bots screened |
+| **Total SocialFi & KOL Wallets** | **158,552** (`+0` new in 24h) |
+| **Identity Profile** | **21,011** named perps traders · **1,779** X handles |
+| **Trader Cohort Profile** | **38,414** Sharp · **41,357** Fade · **78,781** Fresh · **5** MM/bots screened |
 | **Active Wallets with Open Perps** | **426** live traders (280 Sharp / 146 Fade) |
-| **Live Open Notional Tracked** | **$20.31M** ($9.81M Sharp · $10.51M Fade) across **24 coins** |
+| **Live Open Notional Tracked** | **$20.31M** ($9.81M Sharp · $10.51M Fade) across **24** coins |
+
+**Platform Profiles:** **FOMO perps:** 76,485 · **Hyperliquid Leaderboard:** 46,541 · **Pumpfun perps:** 28,848 · **Other SocialFi:** 5,499 · **GMGN perps:** 1,005 · **KOLScan:** 174
+
+### Top Live Divergence Verdicts
+| Coin | Mark | Verdict | Sharp %L | Fade %L | Entry Check | Open USD |
+| :--- | ---: | :--- | ---: | ---: | :--- | ---: |
+| **BTC** | `$4.825e+04` | **NO EDGE — WAIT** (`WAIT`) | 45.5% L | 43.6% L | `NEAR SHARP ENTRY` | $8.07M |
+| **HYPE** | `$68.25` | **SMART KOLs ALIGNED** (`LONG`) | 93.5% L | 91.1% L | `CHASING — RAN` | $2.50M |
+| **ETH** | `$1,553` | **FADE CROWDED KOLs** (`LONG`) | 94.2% L | 11.0% L | `NEAR SHARP ENTRY` | $1.52M |
+| **PUMP** | `$0.003204` | **FADE CROWDED KOLs** (`SHORT`) | 35.9% L | 92.6% L | `NEAR SHARP ENTRY` | $1.19M |
+| **SOL** | `$59.05` | **FADE CROWDED KOLs** (`LONG`) | 90.5% L | 19.5% L | `NEAR SHARP ENTRY` | $551.8K |
+| **XRP** | `$0.7785` | **SMART KOLs ALIGNED** (`LONG`) | 97.3% L | 100.0% L | `BETTER ENTRY NOW` | $98.0K |
+<!-- LIVE_STATS_END -->
 
 ---
 
 ## What It Solves for Perp Traders
 
-1. **Sharp vs Losing KOL Divergence Meter:** Instead of a single noisy long/short bar, compares profitable KOLs against historically underwater KOLs per coin and stamps a clear verdict: `SMART KOLs ALIGNED`, `FADE CROWDED KOLs`, or `NO EDGE — WAIT`.
+1. **Sharp vs Losing KOL Divergence Meter:** Compares historically profitable KOLs against underwater KOLs per coin and stamps a clear verdict: `SMART KOLs ALIGNED`, `FADE CROWDED KOLs`, or `NO EDGE — WAIT`.
 2. **Entry-Price & Chasing Check:** Computes the size-weighted average entry price of profitable KOLs vs live Hyperliquid mark price, flagging `BETTER ENTRY NOW`, `NEAR SHARP ENTRY`, or `CHASING — RAN`.
 3. **KOL Liquidation & Pain Clusters:** Aggregates real `liquidationPx` levels from Hyperliquid clearinghouse states into 3% price bands to show where tracked shorts get squeezed overhead and longs get flushed below mark.
 4. **Fresh Moves & Bias Flips Feed:** Records snapshot-to-snapshot `NEW OPEN`, `BIAS FLIP`, `SIZE UP`, and `CLOSED` events automatically alongside the largest live conviction bets — with zero fabricated history.
@@ -64,28 +81,28 @@
 
 ---
 
-## Architecture & Daily Auto-Updating Pipeline
+## Architecture & Auto-Updating SocialFi Discovery Pipeline
 
 <p align="center">
   <img src="assets/architecture.png" alt="perpKOLscan Daily SocialFi Discovery and Hyperliquid Rescan Architecture" width="100%" />
 </p>
 
-The standalone Python pipeline in `pipeline/` runs completely unattended on a Linux server via `systemd` (`flock`-guarded, zero external runtime dependencies beyond Python 3 stdlib):
+The standalone Python pipeline in `pipeline/` runs unattended on Linux via two `systemd` timers (`flock`-guarded):
 
-- **Stage 1 (`pipeline/sync_socialfi_roster.py`):** Discovers, merges, and deduplicates public SocialFi & KOL wallets from configured CSV/JSON sources and screens out known market makers and high-frequency bots (`fills_per_active_day > 1500`).
-- **Stage 2 (`pipeline/rescan_kols.py`):** Queries public Hyperliquid Info API (`allMids` + `clearinghouseState`) with polite concurrency and retry backoff, computes per-coin divergence, entry chasing status, 3% liquidation pain bands, and snapshot-to-snapshot bias flips, and writes atomic JSON artifacts with a **last-good snapshot guard**.
+- **15-Minute Incremental Discovery (`perpkolscan-discover.timer`):** Continuously catches brand-new SocialFi & KOL wallets and enriches perps names/X handles from Hyperliquid Mainnet Leaderboard (`displayName`), daily builder-fill archives (`FOMO perps`, `Pumpfun perps`), public KOLScan/GitHub feeds, and local SocialFi CSVs, stamping permanent `first_seen` timestamps.
+- **Automatic Profile Classification (`pipeline/sync_socialfi_roster.py`):** Assigns every wallet a **Platform Profile** (`FOMO perps`, `Pumpfun perps`, `GMGN perps`, `KOLScan`, `Hyperliquid Leaderboard`, `Other SocialFi`), **Identity Profile** (named KOL / X handle vs SocialFi trader), and **Trader Cohort** (`sharp`, `fade`, `fresh`, or `mm_bot` screened out). Brand-new `fresh` wallets are automatically re-checked in rate-limit-safe batches until they graduate to `sharp`, `fade`, or `mm_bot`.
+- **Daily Full Position Rescan & Auto-Publish (`perpkolscan-daily.timer`):** Rescans live Hyperliquid positions (`allMids` + `clearinghouseState`), writes atomic JSON snapshots with a **last-good guard**, refreshes this `README.md` via `pipeline/update_readme_stats.py`, and pushes `data/` + `README.md` to `main` — automatically redeploying the live GitHub Pages app.
 
 ### JSON Artifacts
 - `data/kol_snapshot.json` — Complete snapshot consumed by the static frontend
 - `data/meter.json` — Lightweight per-coin divergence verdicts & entry checks for scripts/bots
 - `data/meta.json` — Scan health, wallet counts, notional totals, and UTC timestamp
-- `data/roster_stats.json` — Daily synced SocialFi universe breakdown
+- `data/roster_stats.json` — Synced SocialFi universe, `new_wallets_24h`, and platform/cohort profile breakdown
 
 ---
 
 ## Quickstart
 
-### 1. Run the Frontend Locally
 ```bash
 git clone https://github.com/pjoshiJi/perpKOLscan.git
 cd perpKOLscan
@@ -93,45 +110,13 @@ npm install
 npm run dev
 ```
 
-Build a static bundle (deployable to GitHub Pages, Cloudflare Pages, or any static host):
+### Enable Unattended Auto-Discovery & Daily Rescan (`systemd`)
 ```bash
-npm run build
-```
-
-### 2. Run the Data Pipeline Manually
-```bash
-# Sync SocialFi & KOL wallet roster (point SOCIALFI_SOURCES_DIR to your local CSV folder)
-python3 pipeline/sync_socialfi_roster.py --sources-dir /path/to/socialfi-lists
-
-# Rescan live Hyperliquid positions and refresh data/*.json
-python3 pipeline/rescan_kols.py --limit 2500 --workers 10
-
-# Copy fresh JSON snapshots into public/data/ for static frontend serving
-cp data/*.json public/data/
-```
-
-### 3. Enable Daily Unattended Auto-Updates (`systemd`)
-```bash
-sudo cp pipeline/systemd/perpkolscan-daily.service /etc/systemd/system/
-sudo cp pipeline/systemd/perpkolscan-daily.timer /etc/systemd/system/
+sudo cp pipeline/systemd/perpkolscan-*.service /etc/systemd/system/
+sudo cp pipeline/systemd/perpkolscan-*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now perpkolscan-daily.timer
-systemctl list-timers perpkolscan-daily.timer
-```
-
----
-
-## Repository Structure
-
-```text
-perpKOLscan/
-├── assets/          # Custom risograph banner, architecture diagram, desktop & mobile screenshots
-├── data/            # Fresh Hyperliquid KOL JSON snapshots (kol_snapshot, meter, meta, roster_stats)
-├── pipeline/        # Standalone Python daily SocialFi sync + Hyperliquid rescan + systemd units
-├── public/          # Static assets, robots.txt, llms.txt, and served JSON snapshots
-├── src/             # React 19 + TypeScript + Tailwind v4 risograph frontend
-├── JOURNAL.md       # Running research & build log
-└── LICENSE          # MIT
+sudo systemctl enable --now perpkolscan-discover.timer perpkolscan-daily.timer
+systemctl list-timers "perpkolscan-*"
 ```
 
 ---

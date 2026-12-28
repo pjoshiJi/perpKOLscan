@@ -1,44 +1,48 @@
 {
-  "updated_at": "2026-12-28T05:33:40Z",
-  "total_wallets": 39882,
-  "sharp_wallets": 19243,
-  "fade_wallets": 14521,
-  "unclassified_wallets": 6118,
+  "updated_at": "2026-12-28T05:57:56Z",
+  "total_wallets": 158552,
+  "new_wallets_24h": 0,
+  "new_wallets_24h_by_platform": {},
+  "sharp_wallets": 38414,
+  "fade_wallets": 41357,
+  "fresh_wallets": 78781,
   "screened_bots": 5,
-  "named_kols": 3488,
-  "verified_x_handles": 477,
+  "named_kols": 21011,
+  "verified_x_handles": 1779,
+  "auto_profiled_this_run": 60,
+  "graduated_this_run": 5,
+  "platform_breakdown": {
+    "FOMO perps": 76485,
+    "Hyperliquid Leaderboard": 46541,
+    "Pumpfun perps": 28848,
+    "Other SocialFi": 5499,
+    "GMGN perps": 1005,
+    "KOLScan": 174
+  },
   "top_platforms": [
     [
       "FOMO perps",
-      18393
+      76485
     ],
     [
-      "pump.fun perps",
-      17768
+      "Hyperliquid Leaderboard",
+      46541
     ],
     [
-      "Hyperliquid leaderboard",
-      1480
+      "Pumpfun perps",
+      28848
     ],
     [
-      "stupidmoney.ai (FOMO traders); FOMO",
-      610
+      "Other SocialFi",
+      5499
     ],
     [
-      "GMGN",
-      539
+      "GMGN perps",
+      1005
     ],
     [
-      "FOMO",
-      522
-    ],
-    [
-      "stupidmoney.ai (pump.fun traders); pump.fun",
-      241
-    ],
-    [
-      "kolscan",
-      148
+      "KOLScan",
+      174
     ]
   ]
 }

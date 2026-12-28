@@ -1,5 +1,5 @@
 {
-  "description": "Active SocialFi & KOL wallet discovery sources (local collectors + live public APIs)",
+  "description": "Active SocialFi & KOL wallet discovery sources (16 verified Hyperliquid builder codes + live WS + KOL graph + local collectors)",
   "local_sources": {
     "base_dir": "/workspace/kol-traders",
     "combined_csv": "kol_traders.csv",
@@ -12,9 +12,33 @@
     "linked_evm_csv": "parts/pump-kolscan/linked_evm_deduplicated.csv"
   },
   "hyperliquid_builders": {
+    "0xb84168cf3be63c6b8dad05ff5d755e97432ff80b": "Phantom Perps",
     "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17": "FOMO perps",
-    "0x95985ed24b5d1047cd09c380c7d9cb7d6f2c22ae": "Pumpfun perps"
+    "0x95985ed24b5d1047cd09c380c7d9cb7d6f2c22ae": "Pumpfun perps",
+    "0x557edb253b1d7ed5f15b248a5a3fd919fa5d3c81": "Invo",
+    "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71": "Trust Wallet",
+    "0xe95a5e31904e005066614247d309e00d8ad753aa": "MetaMask Perps",
+    "0x6d4e7f472e6a491b98cbeed327417e310ae8ce48": "Liquid Perps",
+    "0xad9be64fd7a35d99a138b87cb212baefbcdcf045": "Rabby Perps",
+    "0x4e65de9ca0abe3d36f7e3d7a7ce9f0dbe406a412": "Legend Trade",
+    "0x1cc34f6af34653c515b47a83e1de70ba9b0cda1f": "Axiom Perps",
+    "0xdf39721d2c4fc0fedc92c68e3879ba594bb64750": "Bitget Wallet",
+    "0xe966a12bf7b93838096e4519a684519ab22df618": "Hyperdash",
+    "0x2868fc0d9786a740b491577a43502259efa78a39": "Insilico Terminal",
+    "0x1924b8561eef20e70ede628a296175d358be80e5": "BasedApp",
+    "0x4950994884602d1b6c6d96e4fe30f58205c39395": "Dreamcash",
+    "0x60dc8e3dad2e4e0738e813b9cb09b9c00b5e0fc9": "Rainbow"
   },
+  "day0_priority_builders": [
+    "0xb84168cf3be63c6b8dad05ff5d755e97432ff80b",
+    "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17",
+    "0x95985ed24b5d1047cd09c380c7d9cb7d6f2c22ae",
+    "0x4e65de9ca0abe3d36f7e3d7a7ce9f0dbe406a412",
+    "0x1cc34f6af34653c515b47a83e1de70ba9b0cda1f",
+    "0x1924b8561eef20e70ede628a296175d358be80e5",
+    "0xe95a5e31904e005066614247d309e00d8ad753aa",
+    "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71"
+  ],
   "hyperliquid_leaderboard_url": "https://stats-data.hyperliquid.xyz/Mainnet/leaderboard",
   "public_feeds": [
     {

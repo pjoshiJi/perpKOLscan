@@ -1,23 +1,58 @@
 {
-  "updated_at": "2026-12-28T05:57:56Z",
-  "total_wallets": 158552,
-  "new_wallets_24h": 0,
-  "new_wallets_24h_by_platform": {},
-  "sharp_wallets": 38414,
-  "fade_wallets": 41357,
-  "fresh_wallets": 78781,
-  "screened_bots": 5,
-  "named_kols": 21011,
-  "verified_x_handles": 1779,
-  "auto_profiled_this_run": 60,
-  "graduated_this_run": 5,
+  "updated_at": "2026-12-28T06:11:56Z",
+  "total_wallets": 180748,
+  "new_wallets_24h": 22210,
+  "new_wallets_24h_by_platform": {
+    "Phantom Perps": 7055,
+    "Invo": 5571,
+    "Trust Wallet": 2505,
+    "MetaMask Perps": 2156,
+    "Liquid Perps": 1251,
+    "Rabby Perps": 972,
+    "Legend Trade": 744,
+    "Axiom Perps": 469,
+    "Bitget Wallet": 427,
+    "BasedApp": 309,
+    "Hyperdash": 301,
+    "Hyperliquid Leaderboard": 169,
+    "Insilico Terminal": 97,
+    "Dreamcash": 91,
+    "Rainbow": 88,
+    "GMGN perps": 5
+  },
+  "sharp_wallets": 38404,
+  "fade_wallets": 41373,
+  "fresh_wallets": 100971,
+  "screened_bots": 6,
+  "named_kols": 21190,
+  "verified_x_handles": 1963,
+  "verified_builder_apps": 16,
+  "day0_ws_wallets": 0,
+  "kol_linked_subaccounts": 156,
+  "kol_linked_internal_alts": 41,
+  "auto_profiled_this_run": 40,
+  "graduated_this_run": 20,
   "platform_breakdown": {
     "FOMO perps": 76485,
-    "Hyperliquid Leaderboard": 46541,
+    "Hyperliquid Leaderboard": 46105,
     "Pumpfun perps": 28848,
-    "Other SocialFi": 5499,
-    "GMGN perps": 1005,
-    "KOLScan": 174
+    "Phantom Perps": 7055,
+    "Legend Trade": 6229,
+    "Invo": 5571,
+    "Trust Wallet": 2505,
+    "MetaMask Perps": 2156,
+    "Liquid Perps": 1251,
+    "GMGN perps": 1002,
+    "Rabby Perps": 972,
+    "Hyperdash": 797,
+    "Axiom Perps": 473,
+    "Bitget Wallet": 427,
+    "BasedApp": 378,
+    "KOLScan": 174,
+    "Insilico Terminal": 97,
+    "Dreamcash": 91,
+    "Rainbow": 88,
+    "Other SocialFi": 44
   },
   "top_platforms": [
     [
@@ -26,23 +61,47 @@
     ],
     [
       "Hyperliquid Leaderboard",
-      46541
+      46105
     ],
     [
       "Pumpfun perps",
       28848
     ],
     [
-      "Other SocialFi",
-      5499
+      "Phantom Perps",
+      7055
+    ],
+    [
+      "Legend Trade",
+      6229
+    ],
+    [
+      "Invo",
+      5571
+    ],
+    [
+      "Trust Wallet",
+      2505
+    ],
+    [
+      "MetaMask Perps",
+      2156
+    ],
+    [
+      "Liquid Perps",
+      1251
     ],
     [
       "GMGN perps",
-      1005
+      1002
     ],
     [
-      "KOLScan",
-      174
+      "Rabby Perps",
+      972
+    ],
+    [
+      "Hyperdash",
+      797
     ]
   ]
 }

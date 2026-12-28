@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""
-perpKOLscan — Automatic README Live Scan Stats Updater
-Refreshes the <!-- LIVE_STATS_START --> ... <!-- LIVE_STATS_END --> section
-in README.md directly from data/meta.json, data/roster_stats.json, and data/meter.json.
-"""
+"""perpKOLscan — Automatic README Live Scan Stats Updater"""
 import json, re, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -22,17 +18,9 @@ def fmt_usd(val: float) -> str:
     return f"${val:,.0f}"
 
 def main():
-    meta_p = DATA_DIR / "meta.json"
-    roster_p = DATA_DIR / "roster_stats.json"
-    meter_p = DATA_DIR / "meter.json"
-    if not (meta_p.exists() and roster_p.exists() and meter_p.exists()):
-        print("[readme] ERROR: missing data JSON files", file=sys.stderr)
-        sys.exit(1)
-
-    meta = json.loads(meta_p.read_text(encoding="utf-8"))
-    roster = json.loads(roster_p.read_text(encoding="utf-8"))
-    meter = json.loads(meter_p.read_text(encoding="utf-8"))
-
+    meta = json.loads((DATA_DIR / "meta.json").read_text(encoding="utf-8"))
+    roster = json.loads((DATA_DIR / "roster_stats.json").read_text(encoding="utf-8"))
+    meter = json.loads((DATA_DIR / "meter.json").read_text(encoding="utf-8"))
     utc_str = meta.get("updated_at", "")
     try:
         dt_utc = datetime.strptime(utc_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -42,12 +30,9 @@ def main():
         utc_clean, ist_str = utc_str, utc_str
 
     plat_items = roster.get("top_platforms") or list((roster.get("platform_breakdown") or {}).items())
-    plat_summary = " · ".join(f"**{k}:** {v:,}" for k, v in plat_items[:6])
-
+    plat_summary = " · ".join(f"**{k}:** {v:,}" for k, v in plat_items[:10])
     top_coins = (meter.get("coins") or [])[:6]
-    coin_rows = []
-    for c in top_coins:
-        coin_rows.append(f"| **{c['coin']}** | `${c['mark_px']:,.4g}` | **{c['verdict']}** (`{c['action_side']}`) | {c['sharp_long_pct']}% L | {c['fade_long_pct']}% L | `{c['chase_status']}` | {fmt_usd(c['total_usd'])} |")
+    coin_rows = [f"| **{c['coin']}** | `${c['mark_px']:,.4g}` | **{c['verdict']}** (`{c['action_side']}`) | {c['sharp_long_pct']}% L | {c['fade_long_pct']}% L | `{c['chase_status']}` | {fmt_usd(c['total_usd'])} |" for c in top_coins]
 
     block = "\n".join([
         START_MARK,
@@ -56,6 +41,7 @@ def main():
         "| Metric | Value |",
         "| :--- | ---: |",
         f"| **Total SocialFi & KOL Wallets** | **{roster.get('total_wallets', 0):,}** (`+{roster.get('new_wallets_24h', 0):,}` new in 24h) |",
+        f"| **Discovery Connections** | **{roster.get('verified_builder_apps', 16)}** verified Hyperliquid builder apps · **{roster.get('day0_ws_wallets', 0):,}** Day-0 WS tagged · **{roster.get('kol_linked_subaccounts', 0):,}** KOL subs / **{roster.get('kol_linked_internal_alts', 0):,}** linked alts |",
         f"| **Identity Profile** | **{roster.get('named_kols', 0):,}** named perps traders · **{roster.get('verified_x_handles', 0):,}** X handles |",
         f"| **Trader Cohort Profile** | **{roster.get('sharp_wallets', 0):,}** Sharp · **{roster.get('fade_wallets', 0):,}** Fade · **{roster.get('fresh_wallets', 0):,}** Fresh · **{roster.get('screened_bots', 0):,}** MM/bots screened |",
         f"| **Active Wallets with Open Perps** | **{meta.get('active_traders_with_positions', 0):,}** live traders ({meta.get('active_sharp_traders', 0):,} Sharp / {meta.get('active_fade_traders', 0):,} Fade) |",
@@ -71,9 +57,6 @@ def main():
     ])
 
     text = README_PATH.read_text(encoding="utf-8")
-    if START_MARK not in text or END_MARK not in text:
-        print("[readme] ERROR: markers not found in README.md", file=sys.stderr)
-        sys.exit(1)
     updated = re.sub(rf"{re.escape(START_MARK)}.*?{re.escape(END_MARK)}", block, text, flags=re.S)
     if updated != text:
         README_PATH.write_text(updated, encoding="utf-8")

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # perpKOLscan Daily Auto-Update Pipeline
-# 1. Active SocialFi & KOL wallet discovery + name enrichment + auto-profiling
-# 2. Live Hyperliquid perp position rescan (divergence, entry check, liq clusters, flips)
-# 3. Refreshes public/data/*.json and README.md live scan stats
-# 4. Commits ONLY data/, public/data/, and README.md and pushes to GitHub (triggers GitHub Pages deploy)
+# 1. Day-0 live WebSocket capture + KOL wallet graph connections (sub-accounts & internal sends)
+# 2. 16-builder SocialFi & KOL roster sync + name enrichment + auto-profiling
+# 3. Live Hyperliquid perp position rescan (divergence, entry check, liq clusters, flips)
+# 4. Refreshes public/data/*.json and README.md live scan stats
+# 5. Commits ONLY data/, public/data/, and README.md and pushes to GitHub (triggers GitHub Pages deploy)
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -18,6 +19,8 @@ echo "=== perpKOLscan daily run start $(date -u +%FT%TZ) ==="
 cd "${ROOT_DIR}"
 
 rc=0
+"${PY}" pipeline/discover_live_ws.py --duration "${WS_DURATION:-20}" --max-check "${WS_MAX_CHECK:-40}" || true
+"${PY}" pipeline/discover_connections.py --batch "${CONN_BATCH:-80}" --workers 5 || true
 "${PY}" pipeline/sync_socialfi_roster.py --profile-batch "${PROFILE_BATCH:-150}" --profile-workers "${PROFILE_WORKERS:-6}" || { echo "[perpkolscan] roster sync failed"; rc=1; }
 if [ "$rc" -eq 0 ]; then
   "${PY}" pipeline/rescan_kols.py --limit "${SCAN_LIMIT:-2500}" --workers "${SCAN_WORKERS:-10}" || { echo "[perpkolscan] position rescan failed"; rc=1; }
@@ -28,7 +31,6 @@ if [ "$rc" -eq 0 ]; then
   "${PY}" pipeline/update_readme_stats.py || { echo "[perpkolscan] readme update failed"; rc=1; }
 fi
 
-# Auto-commit & push ONLY data/, public/data/, and README.md when changed
 if [ "$rc" -eq 0 ] && [ -d "${ROOT_DIR}/.git" ] && [ -f "${SSH_KEY}" ] && [ "${SKIP_GIT_PUSH:-0}" != "1" ]; then
   git add data/ public/data/ README.md
   if ! git diff --cached --quiet; then

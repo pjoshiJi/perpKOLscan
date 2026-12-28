@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """perpKOLscan — Automatic README Live Scan Stats Updater"""
-import json, re, sys
+import json, re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -33,6 +33,7 @@ def main():
     plat_summary = " · ".join(f"**{k}:** {v:,}" for k, v in plat_items[:10])
     top_coins = (meter.get("coins") or [])[:6]
     coin_rows = [f"| **{c['coin']}** | `${c['mark_px']:,.4g}` | **{c['verdict']}** (`{c['action_side']}`) | {c['sharp_long_pct']}% L | {c['fade_long_pct']}% L | `{c['chase_status']}` | {fmt_usd(c['total_usd'])} |" for c in top_coins]
+    active_n = roster.get("active_wallets", roster.get("total_wallets", 0))
 
     block = "\n".join([
         START_MARK,
@@ -40,10 +41,11 @@ def main():
         "",
         "| Metric | Value |",
         "| :--- | ---: |",
-        f"| **Total SocialFi & KOL Wallets** | **{roster.get('total_wallets', 0):,}** (`+{roster.get('new_wallets_24h', 0):,}` new in 24h) |",
+        f"| **Active SocialFi & KOL Wallets** | **{active_n:,}** (`+{roster.get('new_wallets_24h', 0):,}` new in 24h) |",
+        f"| **Auto-Pruned / Archived** | **{roster.get('archived_inactive', 0):,}** inactive (>20d, auto-restored if active) · **{roster.get('screened_bots', 0):,}** MM/bots screened |",
         f"| **Discovery Connections** | **{roster.get('verified_builder_apps', 16)}** verified Hyperliquid builder apps · **{roster.get('day0_ws_wallets', 0):,}** Day-0 WS tagged · **{roster.get('kol_linked_subaccounts', 0):,}** KOL subs / **{roster.get('kol_linked_internal_alts', 0):,}** linked alts |",
         f"| **Identity Profile** | **{roster.get('named_kols', 0):,}** named perps traders · **{roster.get('verified_x_handles', 0):,}** X handles |",
-        f"| **Trader Cohort Profile** | **{roster.get('sharp_wallets', 0):,}** Sharp · **{roster.get('fade_wallets', 0):,}** Fade · **{roster.get('fresh_wallets', 0):,}** Fresh · **{roster.get('screened_bots', 0):,}** MM/bots screened |",
+        f"| **Trader Cohort Profile** | **{roster.get('sharp_wallets', 0):,}** Sharp · **{roster.get('fade_wallets', 0):,}** Fade · **{roster.get('fresh_wallets', 0):,}** Fresh |",
         f"| **Active Wallets with Open Perps** | **{meta.get('active_traders_with_positions', 0):,}** live traders ({meta.get('active_sharp_traders', 0):,} Sharp / {meta.get('active_fade_traders', 0):,} Fade) |",
         f"| **Live Open Notional Tracked** | **{fmt_usd(meta.get('total_open_notional_usd', 0))}** ({fmt_usd(meta.get('sharp_open_notional_usd', 0))} Sharp · {fmt_usd(meta.get('fade_open_notional_usd', 0))} Fade) across **{meta.get('coins_tracked', 0)}** coins |",
         "",

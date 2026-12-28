@@ -24,14 +24,15 @@
 
 | Metric | Value |
 | :--- | ---: |
-| **Total SocialFi & KOL Wallets** | **180,748** (`+22,210` new in 24h) |
-| **Discovery Connections** | **16** verified Hyperliquid builder apps · **0** Day-0 WS tagged · **156** KOL subs / **41** linked alts |
-| **Identity Profile** | **21,190** named perps traders · **1,963** X handles |
-| **Trader Cohort Profile** | **38,404** Sharp · **41,373** Fade · **100,971** Fresh · **6** MM/bots screened |
+| **Active SocialFi & KOL Wallets** | **85,924** (`+22,208` new in 24h) |
+| **Auto-Pruned / Archived** | **94,822** inactive (>20d, auto-restored if active) · **9** MM/bots screened |
+| **Discovery Connections** | **16** verified Hyperliquid builder apps · **1** Day-0 WS tagged · **156** KOL subs / **41** linked alts |
+| **Identity Profile** | **15,120** named perps traders · **1,959** X handles |
+| **Trader Cohort Profile** | **28,082** Sharp · **24,766** Fade · **33,076** Fresh |
 | **Active Wallets with Open Perps** | **426** live traders (280 Sharp / 146 Fade) |
 | **Live Open Notional Tracked** | **$20.31M** ($9.81M Sharp · $10.51M Fade) across **24** coins |
 
-**Platform Profiles:** **FOMO perps:** 76,485 · **Hyperliquid Leaderboard:** 46,105 · **Pumpfun perps:** 28,848 · **Phantom Perps:** 7,055 · **Legend Trade:** 6,229 · **Invo:** 5,571 · **Trust Wallet:** 2,505 · **MetaMask Perps:** 2,156 · **Liquid Perps:** 1,251 · **GMGN perps:** 1,002
+**Platform Profiles:** **FOMO perps:** 19,685 · **Hyperliquid Leaderboard:** 18,867 · **Pumpfun perps:** 18,061 · **Phantom Perps:** 7,055 · **Legend Trade:** 6,229 · **Invo:** 5,571 · **Trust Wallet:** 2,505 · **MetaMask Perps:** 2,156 · **Liquid Perps:** 1,251 · **GMGN perps:** 1,002
 
 ### Top Live Divergence Verdicts
 | Coin | Mark | Verdict | Sharp %L | Fade %L | Entry Check | Open USD |

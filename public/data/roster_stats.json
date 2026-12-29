@@ -1,111 +1,113 @@
 {
-  "updated_at": "2026-12-28T06:16:34Z",
-  "total_wallets": 85924,
-  "active_wallets": 85924,
-  "archived_inactive": 94822,
-  "screened_bots": 9,
-  "newly_archived_this_run": 94822,
-  "reactivated_this_run": 0,
-  "new_wallets_24h": 22208,
+  "updated_at": "2026-12-29T04:18:03Z",
+  "total_wallets": 92631,
+  "active_wallets": 92631,
+  "archived_inactive": 94514,
+  "screened_bots": 11,
+  "newly_archived_this_run": 0,
+  "reactivated_this_run": 2,
+  "new_wallets_24h": 28603,
   "new_wallets_24h_by_platform": {
-    "Phantom Perps": 7055,
-    "Invo": 5571,
-    "Trust Wallet": 2505,
-    "MetaMask Perps": 2156,
-    "Liquid Perps": 1251,
-    "Rabby Perps": 972,
-    "Legend Trade": 744,
-    "Axiom Perps": 470,
-    "Bitget Wallet": 427,
-    "BasedApp": 309,
-    "Hyperdash": 301,
-    "Hyperliquid Leaderboard": 166,
-    "Insilico Terminal": 97,
-    "Dreamcash": 91,
-    "Rainbow": 88,
-    "GMGN perps": 5
+    "Phantom Perps": 8195,
+    "Invo": 6438,
+    "Trust Wallet": 2852,
+    "MetaMask Perps": 2542,
+    "Hyperliquid Leaderboard": 1972,
+    "Liquid Perps": 1404,
+    "Rabby Perps": 1099,
+    "BasedApp": 972,
+    "Legend Trade": 833,
+    "Axiom Perps": 553,
+    "Bitget Wallet": 461,
+    "Hyperdash": 417,
+    "Pumpfun perps": 352,
+    "FOMO perps": 188,
+    "Insilico Terminal": 109,
+    "Dreamcash": 105,
+    "Rainbow": 97,
+    "GMGN perps": 14
   },
-  "sharp_wallets": 28082,
-  "fade_wallets": 24766,
-  "fresh_wallets": 33076,
-  "named_kols": 15120,
-  "verified_x_handles": 1959,
+  "sharp_wallets": 28025,
+  "fade_wallets": 24853,
+  "fresh_wallets": 39753,
+  "named_kols": 17287,
+  "verified_x_handles": 2138,
   "verified_builder_apps": 16,
-  "day0_ws_wallets": 1,
-  "kol_linked_subaccounts": 156,
-  "kol_linked_internal_alts": 41,
-  "auto_profiled_this_run": 20,
-  "graduated_this_run": 7,
+  "day0_ws_wallets": 47,
+  "kol_linked_subaccounts": 1140,
+  "kol_linked_internal_alts": 1404,
+  "auto_profiled_this_run": 122,
+  "graduated_this_run": 19,
   "platform_breakdown": {
-    "FOMO perps": 19685,
-    "Hyperliquid Leaderboard": 18867,
-    "Pumpfun perps": 18061,
-    "Phantom Perps": 7055,
-    "Legend Trade": 6229,
-    "Invo": 5571,
-    "Trust Wallet": 2505,
-    "MetaMask Perps": 2156,
-    "Liquid Perps": 1251,
-    "GMGN perps": 1002,
-    "Rabby Perps": 972,
-    "Hyperdash": 797,
-    "Axiom Perps": 474,
-    "Bitget Wallet": 427,
-    "BasedApp": 378,
-    "KOLScan": 174,
-    "Insilico Terminal": 97,
-    "Dreamcash": 91,
-    "Rainbow": 88,
+    "Hyperliquid Leaderboard": 20865,
+    "FOMO perps": 19967,
+    "Pumpfun perps": 18438,
+    "Phantom Perps": 8195,
+    "Invo": 6438,
+    "Legend Trade": 6318,
+    "Trust Wallet": 2852,
+    "MetaMask Perps": 2542,
+    "Liquid Perps": 1404,
+    "Rabby Perps": 1099,
+    "BasedApp": 1041,
+    "GMGN perps": 1009,
+    "Hyperdash": 913,
+    "Axiom Perps": 557,
+    "Bitget Wallet": 461,
+    "KOLScan": 177,
+    "Insilico Terminal": 109,
+    "Dreamcash": 105,
+    "Rainbow": 97,
     "Other SocialFi": 44
   },
   "top_platforms": [
     [
-      "FOMO perps",
-      19685
+      "Hyperliquid Leaderboard",
+      20865
     ],
     [
-      "Hyperliquid Leaderboard",
-      18867
+      "FOMO perps",
+      19967
     ],
     [
       "Pumpfun perps",
-      18061
+      18438
     ],
     [
       "Phantom Perps",
-      7055
-    ],
-    [
-      "Legend Trade",
-      6229
+      8195
     ],
     [
       "Invo",
-      5571
+      6438
+    ],
+    [
+      "Legend Trade",
+      6318
     ],
     [
       "Trust Wallet",
-      2505
+      2852
     ],
     [
       "MetaMask Perps",
-      2156
+      2542
     ],
     [
       "Liquid Perps",
-      1251
-    ],
-    [
-      "GMGN perps",
-      1002
+      1404
     ],
     [
       "Rabby Perps",
-      972
+      1099
     ],
     [
-      "Hyperdash",
-      797
+      "BasedApp",
+      1041
+    ],
+    [
+      "GMGN perps",
+      1009
     ]
   ]
 }

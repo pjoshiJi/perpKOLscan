@@ -20,29 +20,29 @@
 ## Live Snapshot Stats
 
 <!-- LIVE_STATS_START -->
-*Latest verified rescan: `2026-12-31 23:36 UTC` (`2027-01-01 05:06 AM IST`)*
+*Latest verified rescan: `2026-12-31 23:46 UTC` (`2027-01-01 05:16 AM IST`)*
 
 | Metric | Value |
 | :--- | ---: |
-| **Active SocialFi & KOL Wallets** | **70,612** (`+789` new in 24h) |
+| **Active SocialFi & KOL Wallets** | **70,616** (`+793` new in 24h) |
 | **Auto-Pruned / Archived** | **28,255** inactive (>20d, auto-restored if active) · **17** MM/bots screened |
-| **Discovery Connections** | **16** verified Hyperliquid builder apps · **27** Day-0 WS tagged · **470** KOL subs / **384** linked alts |
-| **Identity Profile** | **1,483** named perps traders · **203** X handles |
-| **Trader Cohort Profile** | **8,760** Sharp · **10,444** Fade · **51,408** Fresh |
-| **Active Wallets with Open Perps** | **1,335** live traders (707 Sharp / 628 Fade) |
-| **Live Open Notional Tracked** | **$1878.68M** ($1437.29M Sharp · $441.39M Fade) across **24** coins |
+| **Discovery Connections** | **16** verified Hyperliquid builder apps · **27** Day-0 WS tagged · **472** KOL subs / **388** linked alts |
+| **Identity Profile** | **1,487** named perps traders · **203** X handles |
+| **Trader Cohort Profile** | **8,760** Sharp · **10,446** Fade · **51,410** Fresh |
+| **Active Wallets with Open Perps** | **1,334** live traders (708 Sharp / 626 Fade) |
+| **Live Open Notional Tracked** | **$1891.48M** ($1442.10M Sharp · $449.38M Fade) across **24** coins |
 
-**Platform Profiles:** **Hyperliquid Leaderboard:** 19,612 · **Phantom Perps:** 11,513 · **Invo:** 8,836 · **Pumpfun perps:** 7,143 · **FOMO perps:** 6,925 · **Trust Wallet:** 4,012 · **MetaMask Perps:** 3,635 · **Liquid Perps:** 2,086 · **Legend Trade:** 1,654 · **Rabby Perps:** 1,560
+**Platform Profiles:** **Hyperliquid Leaderboard:** 19,616 · **Phantom Perps:** 11,513 · **Invo:** 8,836 · **Pumpfun perps:** 7,143 · **FOMO perps:** 6,925 · **Trust Wallet:** 4,012 · **MetaMask Perps:** 3,635 · **Liquid Perps:** 2,086 · **Legend Trade:** 1,654 · **Rabby Perps:** 1,560
 
 ### Top Live Divergence Verdicts
 | Coin | Mark | Verdict | Sharp %L | Fade %L | Entry Check | Open USD |
 | :--- | ---: | :--- | ---: | ---: | :--- | ---: |
-| **BTC** | `$4.926e+04` | **NO EDGE — WAIT** (`WAIT`) | 44.0% L | 63.7% L | `CHASING — RAN` | $745.60M |
-| **HYPE** | `$70.02` | **SMART KOLs ALIGNED** (`LONG`) | 63.0% L | 49.8% L | `CHASING — RAN` | $385.60M |
-| **ETH** | `$1,597` | **SMART KOLs ALIGNED** (`SHORT`) | 13.0% L | 62.6% L | `CHASING — RAN` | $287.58M |
-| **SOL** | `$59.69` | **FADE CROWDED KOLs** (`SHORT`) | 13.2% L | 85.9% L | `CHASING — RAN` | $111.36M |
-| **PUMP** | `$0.003682` | **NO EDGE — WAIT** (`WAIT`) | 55.5% L | 52.0% L | `CHASING — RAN` | $27.10M |
-| **XRP** | `$0.7385` | **FADE CROWDED KOLs** (`SHORT`) | 37.7% L | 93.8% L | `CHASING — RAN` | $25.41M |
+| **BTC** | `$4.93e+04` | **NO EDGE — WAIT** (`WAIT`) | 44.0% L | 64.6% L | `CHASING — RAN` | $749.94M |
+| **HYPE** | `$69.92` | **SMART KOLs ALIGNED** (`LONG`) | 63.1% L | 50.1% L | `CHASING — RAN` | $385.13M |
+| **ETH** | `$1,596` | **SMART KOLs ALIGNED** (`SHORT`) | 13.3% L | 63.6% L | `CHASING — RAN` | $291.76M |
+| **SOL** | `$59.69` | **FADE CROWDED KOLs** (`SHORT`) | 12.8% L | 86.3% L | `CHASING — RAN` | $114.79M |
+| **PUMP** | `$0.003666` | **NO EDGE — WAIT** (`WAIT`) | 55.4% L | 52.0% L | `CHASING — RAN` | $26.96M |
+| **XRP** | `$0.7391` | **FADE CROWDED KOLs** (`SHORT`) | 37.7% L | 93.8% L | `CHASING — RAN` | $25.42M |
 <!-- LIVE_STATS_END -->
 
 ---

@@ -1,8 +1,6 @@
 name: Autonomous 10-Minute KOL Pipeline & Pages Deploy
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   push:
     branches: ["main"]
     paths:
@@ -15,26 +13,44 @@ on:
         required: false
         default: "1600"
         type: string
+      next_due:
+        description: "Unix time of the next refresh (used by successive runs)"
+        required: false
+        default: ""
+        type: string
+      max_cycles:
+        description: "Hand over after this many cycles; 0 runs the normal five-hour cycle"
+        required: false
+        default: "0"
+        type: string
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
   group: "perpkolscan-autonomous"
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 350
     outputs:
-      changed: ${{ steps.commit.outputs.changed }}
+      next_due: ${{ steps.loop.outputs.next_due }}
+      cycles: ${{ steps.loop.outputs.cycles }}
     steps:
+      - name: Record job start
+        run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Setup Python
@@ -49,82 +65,40 @@ jobs:
         uses: actions/cache@v4
         with:
           path: pipeline/state
-          key: perpkolscan-state-${{ github.run_id }}
+          key: perpkolscan-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             perpkolscan-state-
 
-      - name: Run autonomous SocialFi discovery & Hyperliquid rescan
+      - name: Refresh data every 10 minutes
+        id: loop
         env:
-          REFRESH_SOURCE: github-actions
+          GH_TOKEN: ${{ github.token }}
           SCAN_LIMIT: ${{ inputs.scan_limit || '1600' }}
-          SCAN_WORKERS: "16"
-          WS_DURATION: "12"
-          WS_MAX_CHECK: "20"
-          CONN_BATCH: "25"
-          PROFILE_BATCH: "35"
-          PROFILE_WORKERS: "6"
-          BUILDER_DAYS: "4"
-        run: bash pipeline/run_actions_refresh.sh
+          NEXT_DUE: ${{ inputs.next_due || '' }}
+          MAX_CYCLES: ${{ inputs.max_cycles || '0' }}
+        run: python3 pipeline/actions_loop.py loop
 
-      - name: Commit updated data when changed
-        id: commit
-        run: |
-          git add data/
-          if [ -f README.md ]; then
-            git add README.md
-          fi
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "[actions] no data changes to commit"
-            exit 0
-          fi
-          IST_STAMP="$(TZ=Asia/Kolkata date +'%H:%M IST')"
-          git config user.name "Prafull Joshi"
-          git config user.email "373247635+pjoshiJi@users.noreply.github.com"
-          git commit -m "data: refresh ${IST_STAMP}"
-          git pull --rebase origin main || true
-          git push origin main
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-  deploy-pages:
+  handoff:
     needs: refresh
-    if: needs.refresh.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
     steps:
-      - name: Checkout latest main
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 1
+          persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build static site
-        run: |
-          mkdir -p public/data
-          cp data/*.json public/data/
-          npm run build
-          mkdir -p dist/data
-          cp data/*.json dist/data/
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Start successor workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCAN_LIMIT: ${{ inputs.scan_limit || '1600' }}
+          NEXT_DUE: ${{ needs.refresh.outputs.next_due }}
+          CYCLES: ${{ needs.refresh.outputs.cycles }}
+          REFRESH_RESULT: ${{ needs.refresh.result }}
+        run: python3 pipeline/actions_loop.py handoff

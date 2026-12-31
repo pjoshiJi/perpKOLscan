@@ -30,3 +30,7 @@
 ### Stage 6 — Always-On Daily VPS Automation
 - Installed and enabled `perpkolscan-daily.timer` and `perpkolscan-daily.service` on the VPS (`04:15 UTC` daily, `Persistent=true`, single-instance `flock`).
 - Pipeline automatically syncs new SocialFi/KOL wallets daily, rescans live Hyperliquid positions, computes 24h position deltas/bias flips against `state/prev_positions.json`, and protects snapshots with an atomic last-good guard.
+## 2027-01-01 — Continuous GitHub Actions refreshes
+
+- GitHub's scheduled runs were delayed, leaving the site with old data. Replaced the single scheduled refresh with a chained workflow that refreshes every 10 minutes and starts a successor after about five hours.
+- Each successful change is committed once and deploys Pages. Failed refreshes keep the last good data. A separate cron workflow restarts the chain if it stops.

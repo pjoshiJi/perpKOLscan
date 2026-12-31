@@ -1,0 +1,32 @@
+name: perpKOLscan refresh watchdog
+
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: "perpkolscan-watchdog"
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Restart refresh chain if stopped
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 pipeline/actions_loop.py watchdog

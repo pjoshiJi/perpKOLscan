@@ -89,7 +89,11 @@
   <img src="assets/architecture.png" alt="perpKOLscan Daily SocialFi Discovery and Hyperliquid Rescan Architecture" width="100%" />
 </p>
 
-The standalone Python pipeline in `pipeline/` runs unattended on Linux via two `systemd` timers (`flock`-guarded):
+GitHub Actions refreshes the wallets and meter every 10 minutes, commits changed data to `main`, and redeploys GitHub Pages. One workflow run keeps doing this for about five hours, then starts its next run. A separate scheduled workflow checks whether the chain is still running and restarts it if it stopped. If a refresh fails, the last good data stays published.
+
+To stop automatic updates, disable both **Autonomous 10-Minute KOL Pipeline & Pages Deploy** and **perpKOLscan refresh watchdog** in the repository's Actions tab, then cancel any active refresh run. To start again, enable both workflows and run the autonomous pipeline manually on `main`.
+
+The standalone Python pipeline in `pipeline/` can also run on Linux via two `systemd` timers (`flock`-guarded):
 
 - **15-Minute Incremental Discovery (`perpkolscan-discover.timer`):** Continuously catches brand-new SocialFi & KOL wallets and enriches perps names/X handles from Hyperliquid Mainnet Leaderboard (`displayName`), daily builder-fill archives (`FOMO perps`, `Pumpfun perps`), public KOLScan/GitHub feeds, and local SocialFi CSVs, stamping permanent `first_seen` timestamps.
 - **Automatic Profile Classification (`pipeline/sync_socialfi_roster.py`):** Assigns every wallet a **Platform Profile** (`FOMO perps`, `Pumpfun perps`, `GMGN perps`, `KOLScan`, `Hyperliquid Leaderboard`, `Other SocialFi`), **Identity Profile** (named KOL / X handle vs SocialFi trader), and **Trader Cohort** (`sharp`, `fade`, `fresh`, or `mm_bot` screened out). Brand-new `fresh` wallets are automatically re-checked in rate-limit-safe batches until they graduate to `sharp`, `fade`, or `mm_bot`.

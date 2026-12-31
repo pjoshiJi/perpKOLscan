@@ -1,39 +1,39 @@
 {
-  "updated_at": "2026-12-31T16:49:33Z",
-  "total_wallets": 69774,
-  "active_wallets": 69774,
-  "archived_inactive": 28322,
-  "screened_bots": 5,
-  "newly_archived_this_run": 28322,
+  "updated_at": "2026-12-31T17:15:32Z",
+  "total_wallets": 69749,
+  "active_wallets": 69749,
+  "archived_inactive": 28292,
+  "screened_bots": 1,
+  "newly_archived_this_run": 28292,
   "reactivated_this_run": 0,
   "new_wallets_24h": 0,
   "new_wallets_24h_by_platform": {},
-  "sharp_wallets": 8613,
-  "fade_wallets": 10169,
-  "fresh_wallets": 50992,
-  "named_kols": 759,
-  "verified_x_handles": 40,
+  "sharp_wallets": 8546,
+  "fade_wallets": 10155,
+  "fresh_wallets": 51048,
+  "named_kols": 691,
+  "verified_x_handles": 37,
   "verified_builder_apps": 16,
-  "day0_ws_wallets": 4,
+  "day0_ws_wallets": 2,
   "kol_linked_subaccounts": 0,
   "kol_linked_internal_alts": 0,
-  "auto_profiled_this_run": 30,
-  "graduated_this_run": 27,
+  "auto_profiled_this_run": 7,
+  "graduated_this_run": 6,
   "platform_breakdown": {
-    "Hyperliquid Leaderboard": 18817,
-    "Phantom Perps": 11507,
+    "Hyperliquid Leaderboard": 18829,
+    "Phantom Perps": 11506,
     "Invo": 8836,
-    "Pumpfun perps": 7152,
-    "FOMO perps": 6944,
+    "Pumpfun perps": 7140,
+    "FOMO perps": 6922,
     "Trust Wallet": 4007,
     "MetaMask Perps": 3629,
     "Liquid Perps": 2086,
     "Legend Trade": 1648,
     "Rabby Perps": 1560,
-    "BasedApp": 1239,
+    "BasedApp": 1238,
     "Axiom Perps": 835,
     "Bitget Wallet": 624,
-    "Hyperdash": 477,
+    "Hyperdash": 476,
     "Dreamcash": 145,
     "Insilico Terminal": 144,
     "Rainbow": 123,
@@ -42,11 +42,11 @@
   "top_platforms": [
     [
       "Hyperliquid Leaderboard",
-      18817
+      18829
     ],
     [
       "Phantom Perps",
-      11507
+      11506
     ],
     [
       "Invo",
@@ -54,11 +54,11 @@
     ],
     [
       "Pumpfun perps",
-      7152
+      7140
     ],
     [
       "FOMO perps",
-      6944
+      6922
     ],
     [
       "Trust Wallet",
@@ -82,7 +82,7 @@
     ],
     [
       "BasedApp",
-      1239
+      1238
     ],
     [
       "Axiom Perps",

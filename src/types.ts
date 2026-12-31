@@ -145,3 +145,19 @@ export interface KolSnapshot {
   sharp_kols: Trader[];
   fade_kols: Trader[];
 }
+
+export interface HealthStatus {
+  status: "ok" | "degraded";
+  last_run_at: string;
+  last_run_ist: string;
+  last_success_at: string;
+  last_success_ist: string;
+  source: string;
+  schedule: string;
+  scan_duration_sec: number;
+  wallets_in_universe: number;
+  wallets_scanned: number;
+  active_traders: number;
+  consecutive_failures: number;
+  last_error: string | null;
+}

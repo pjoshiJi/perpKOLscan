@@ -6,31 +6,33 @@ Liquidation/Pain Clusters, Fresh Moves/Bias Flips, and Follow vs Fade Screeners.
 """
 import argparse, concurrent.futures, json, math, os, sys, time, urllib.error, urllib.request
 from collections import defaultdict
-from datetime import datetime, timezone
+import random
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = ROOT / "pipeline" / "state"
 DATA_DIR = ROOT / "data"
 HL_INFO_URL = "https://api.hyperliquid.xyz/info"
+IST = timezone(timedelta(hours=5, minutes=30))
 DUST_USD = 250.0
 MAJOR_COINS_ORDER = ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "SUI", "PUMP", "BNB", "ARB", "AVAX", "LINK", "AAVE", "OP", "WIF", "PEPE"]
 
-def hl_post(payload: dict, timeout: int = 10, retries: int = 2):
+def hl_post(payload: dict, timeout: int = 12, retries: int = 4):
     body = json.dumps(payload).encode("utf-8")
     for attempt in range(retries + 1):
-        req = urllib.request.Request(HL_INFO_URL, data=body, headers={"Content-Type": "application/json", "User-Agent": "perpKOLscan/1.0"})
+        req = urllib.request.Request(HL_INFO_URL, data=body, headers={"Content-Type": "application/json", "User-Agent": "perpKOLscan/2.0"})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < retries:
-                time.sleep(0.8 * (attempt + 1))
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(min(8.0, (0.7 * (2 ** attempt)) + random.uniform(0.05, 0.35)))
                 continue
             return None
         except Exception:
             if attempt < retries:
-                time.sleep(0.4 * (attempt + 1))
+                time.sleep(min(8.0, (0.5 * (2 ** attempt)) + random.uniform(0.05, 0.35)))
                 continue
             return None
     return None
@@ -39,25 +41,115 @@ def safe_float(val, default=0.0) -> float:
     try: return float(val)
     except (TypeError, ValueError): return default
 
-def atomic_write_json(path: Path, payload: dict):
+def atomic_write_json(path: Path, payload: dict, compact: bool = False):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+        if compact:
+            json.dump(payload, f, separators=(",", ":"))
+        else:
+            json.dump(payload, f, indent=2)
     os.replace(tmp, path)
 
-def select_scan_targets(wallets: list, limit: int, full_rescan: bool) -> list:
+def fmt_ist(iso_utc: str) -> str:
+    try:
+        dt = datetime.strptime(iso_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return dt.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+    except Exception:
+        return iso_utc
+
+def write_health(status: str, now_iso: str, elapsed: float, wallets_universe: int, wallets_scanned: int, active_traders: int, error_msg: str | None = None):
+    health_path = DATA_DIR / "health.json"
+    prev = {}
+    if health_path.exists():
+        try:
+            prev = json.loads(health_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    if status == "ok":
+        last_success_at = now_iso
+        consecutive_failures = 0
+    else:
+        last_success_at = prev.get("last_success_at") or now_iso
+        consecutive_failures = int(prev.get("consecutive_failures") or 0) + 1
+    payload = {
+        "status": status,
+        "last_run_at": now_iso,
+        "last_run_ist": fmt_ist(now_iso),
+        "last_success_at": last_success_at,
+        "last_success_ist": fmt_ist(last_success_at),
+        "source": os.environ.get("REFRESH_SOURCE", "github-actions"),
+        "schedule": "every 10 minutes",
+        "scan_duration_sec": elapsed,
+        "wallets_in_universe": wallets_universe,
+        "wallets_scanned": wallets_scanned,
+        "active_traders": active_traders,
+        "consecutive_failures": consecutive_failures,
+        "last_error": error_msg,
+    }
+    atomic_write_json(health_path, payload)
+
+def select_scan_targets(wallets: list, limit: int, full_rescan: bool, prev_path: Path, cursor_path: Path) -> list:
     classified = [w for w in wallets if w["cohort"] in ("sharp", "fade")]
-    if full_rescan: return classified
-    named = [w for w in classified if w.get("x_handle") or w.get("name")]
-    named_addrs = {w["address"] for w in named}
-    rem_sharp = [w for w in classified if w["cohort"] == "sharp" and w["address"] not in named_addrs]
-    rem_fade = [w for w in classified if w["cohort"] == "fade" and w["address"] not in named_addrs]
-    rem_sharp.sort(key=lambda w: (w.get("active_days", 0), abs(w.get("closed_pnl", 0))), reverse=True)
-    rem_fade.sort(key=lambda w: (w.get("active_days", 0), abs(w.get("closed_pnl", 0))), reverse=True)
-    rem_budget = max(0, limit - len(named))
-    half = rem_budget // 2
-    return named + rem_sharp[:half] + rem_fade[:rem_budget - half]
+    if full_rescan or limit <= 0 or len(classified) <= limit:
+        return classified
+    by_addr = {w["address"]: w for w in classified}
+
+    # 1. Always scan wallets that held open positions in the previous snapshot
+    active_addrs = set()
+    if prev_path.exists():
+        try:
+            for key in (json.loads(prev_path.read_text(encoding="utf-8")).get("positions") or {}).keys():
+                a = key.split(":", 1)[0].lower()
+                if a in by_addr:
+                    active_addrs.add(a)
+        except Exception:
+            pass
+    snap_path = DATA_DIR / "kol_snapshot.json"
+    if snap_path.exists():
+        try:
+            sdoc = json.loads(snap_path.read_text(encoding="utf-8"))
+            for k in ("sharp_kols", "fade_kols"):
+                for t in sdoc.get(k) or []:
+                    a = (t.get("address") or "").lower()
+                    if a in by_addr:
+                        active_addrs.add(a)
+        except Exception:
+            pass
+
+    selected = [by_addr[a] for a in active_addrs]
+    selected.sort(key=lambda w: (w.get("active_days", 0), abs(w.get("closed_pnl", 0))), reverse=True)
+    if len(selected) >= limit:
+        return selected[:limit]
+    chosen = {w["address"] for w in selected}
+
+    # 2. Fill 70% of remaining budget with top named sharp/fade KOLs, 30% with rotating slice
+    rem_budget = limit - len(selected)
+    named = [w for w in classified if w["address"] not in chosen and (w.get("x_handle") or w.get("name"))]
+    named.sort(key=lambda w: (1 if w.get("x_handle") else 0, w.get("active_days", 0), abs(w.get("closed_pnl", 0))), reverse=True)
+    named_quota = min(len(named), int(rem_budget * 0.70))
+    for w in named[:named_quota]:
+        selected.append(w)
+        chosen.add(w["address"])
+
+    # 3. Rotating cursor across all remaining classified wallets so full universe stays fresh
+    rot_budget = limit - len(selected)
+    pool = [w for w in classified if w["address"] not in chosen]
+    if rot_budget > 0 and pool:
+        pool.sort(key=lambda w: w["address"])
+        cursor = 0
+        if cursor_path.exists():
+            try:
+                cursor = int(json.loads(cursor_path.read_text(encoding="utf-8")).get("cursor", 0)) % len(pool)
+            except Exception:
+                cursor = 0
+        rot = pool[cursor:cursor + rot_budget]
+        if len(rot) < rot_budget:
+            rot += pool[:rot_budget - len(rot)]
+        next_cursor = (cursor + len(rot)) % len(pool)
+        atomic_write_json(cursor_path, {"cursor": next_cursor, "pool_size": len(pool)})
+        selected.extend(rot)
+    return selected[:limit]
 
 def scan_wallet(w: dict, mids: dict):
     data = hl_post({"type": "clearinghouseState", "user": w["address"]})
@@ -247,11 +339,13 @@ def main():
     roster_doc = json.loads(roster_path.read_text(encoding="utf-8"))
     wallets, roster_stats = roster_doc.get("wallets", []), roster_doc.get("stats", {})
     t0 = time.time()
-    mids_raw = hl_post({"type": "allMids"})
+    mids_raw = hl_post({"type": "allMids"}, timeout=15, retries=5)
     if not mids_raw or not isinstance(mids_raw, dict):
+        now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_health("degraded", now_iso, round(time.time() - t0, 1), roster_stats.get("total_wallets", len(wallets)), 0, 0, "failed to fetch Hyperliquid allMids")
         print("[rescan] ERROR: failed to fetch Hyperliquid allMids; keeping last-good snapshot.", file=sys.stderr); sys.exit(1)
     mids = {k: safe_float(v) for k, v in mids_raw.items()}
-    targets = select_scan_targets(wallets, args.limit, args.full_rescan)
+    targets = select_scan_targets(wallets, args.limit, args.full_rescan, STATE_DIR / "prev_positions.json", STATE_DIR / "scan_cursor.json")
     print(f"[rescan] Scanning {len(targets)} SocialFi/KOL wallets (workers={args.workers}, full={args.full_rescan})...")
     active_traders = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
@@ -260,6 +354,7 @@ def main():
     elapsed = round(time.time() - t0, 1)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if len(active_traders) < 10:
+        write_health("degraded", now_iso, elapsed, roster_stats.get("total_wallets", len(wallets)), len(targets), len(active_traders), f"only {len(active_traders)} active traders returned")
         print(f"[rescan] ERROR: only {len(active_traders)} active traders returned; keeping last-good snapshot.", file=sys.stderr); sys.exit(1)
     coins = build_coin_analytics(active_traders, mids)
     fresh_moves, has_prior_delta = compute_fresh_moves(active_traders, STATE_DIR / "prev_positions.json", now_iso)
@@ -285,9 +380,10 @@ def main():
     }
     snapshot = {"meta": meta, "coins": coins, "fresh_moves": fresh_moves, "top_conviction_positions": all_positions[:30], "sharp_kols": sharp_kols[:120], "fade_kols": fade_kols[:120]}
     meter_only = {"updated_at": now_iso, "active_traders": len(active_traders), "total_open_notional_usd": total_open_usd, "coins": [{"coin": c["coin"], "mark_px": c["mark_px"], "verdict": c["verdict"], "action_side": c["action_side"], "divergence_pts": c["divergence_pts"], "sharp_long_pct": c["sharp"]["long_pct"], "fade_long_pct": c["fade"]["long_pct"], "sharp_avg_entry_px": c["sharp"]["avg_entry_px"], "chase_pct": c["sharp"]["chase_pct"], "chase_status": c["sharp"]["chase_status"], "total_usd": c["total_usd"]} for c in coins]}
-    atomic_write_json(DATA_DIR / "kol_snapshot.json", snapshot)
+    atomic_write_json(DATA_DIR / "kol_snapshot.json", snapshot, compact=True)
     atomic_write_json(DATA_DIR / "meter.json", meter_only)
     atomic_write_json(DATA_DIR / "meta.json", meta)
+    write_health("ok", now_iso, elapsed, roster_stats.get("total_wallets", len(wallets)), len(targets), len(active_traders), None)
     print(f"[rescan] OK in {elapsed}s: {len(active_traders)} active KOLs ({len(sharp_kols)} sharp, {len(fade_kols)} fade), ${total_open_usd:,.0f} open notional across {len(coins)} coins")
 
 if __name__ == "__main__":

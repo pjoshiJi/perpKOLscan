@@ -1,0 +1,125 @@
+name: Autonomous 10-Minute KOL Pipeline & Pages Deploy
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      scan_limit:
+        description: "Max KOL/SocialFi wallets to scan"
+        required: false
+        default: "1600"
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "perpkolscan-autonomous"
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pipeline runtime dependency
+        run: pip install --quiet lz4
+
+      - name: Restore pipeline state cache
+        uses: actions/cache@v4
+        with:
+          path: pipeline/state
+          key: perpkolscan-state-${{ github.run_id }}
+          restore-keys: |
+            perpkolscan-state-
+
+      - name: Run autonomous SocialFi discovery & Hyperliquid rescan
+        env:
+          REFRESH_SOURCE: github-actions
+          SCAN_LIMIT: ${{ inputs.scan_limit || '1600' }}
+          SCAN_WORKERS: "16"
+          WS_DURATION: "12"
+          WS_MAX_CHECK: "20"
+          CONN_BATCH: "25"
+          PROFILE_BATCH: "35"
+          PROFILE_WORKERS: "6"
+          BUILDER_DAYS: "4"
+        run: bash pipeline/run_actions_refresh.sh
+
+      - name: Commit updated data when changed
+        id: commit
+        run: |
+          git add data/
+          if [ -f README.md ]; then
+            git add README.md
+          fi
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "[actions] no data changes to commit"
+            exit 0
+          fi
+          IST_STAMP="$(TZ=Asia/Kolkata date +'%H:%M IST')"
+          git config user.name "Prafull Joshi"
+          git config user.email "373247635+pjoshiJi@users.noreply.github.com"
+          git commit -m "data: refresh ${IST_STAMP}"
+          git pull --rebase origin main || true
+          git push origin main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  deploy-pages:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: |
+          mkdir -p public/data
+          cp data/*.json public/data/
+          npm run build
+          mkdir -p dist/data
+          cp data/*.json dist/data/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

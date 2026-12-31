@@ -3,6 +3,9 @@ name: Deploy perpKOLscan to GitHub Pages
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - "data/**"
+      - "README.md"
   workflow_dispatch:
 
 permissions:

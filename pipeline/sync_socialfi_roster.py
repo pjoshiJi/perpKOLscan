@@ -159,6 +159,7 @@ def main():
     parser.add_argument("--skip-public", action="store_true")
     parser.add_argument("--profile-batch", type=int, default=120)
     parser.add_argument("--profile-workers", type=int, default=6)
+    parser.add_argument("--builder-days", type=int, default=4)
     args = parser.parse_args()
 
     cfg = json.loads(Path(args.sources).read_text(encoding="utf-8"))
@@ -255,6 +256,33 @@ def main():
                 existing["last_active"] = last_active_map[addr]
             if source_tag not in existing["sources"]: existing["sources"].append(source_tag)
 
+    # 0. Preserve existing cached roster & live snapshot KOLs so pure-Actions runs never lose wallets
+    prev_roster_path = STATE_DIR / "socialfi_roster.json"
+    if prev_roster_path.exists():
+        try:
+            for w in (json.loads(prev_roster_path.read_text(encoding="utf-8")).get("wallets") or []):
+                upsert(
+                    w.get("address", ""), w.get("cohort", "fresh"), w.get("name", ""), w.get("x_handle", ""),
+                    w.get("platform", ""), safe_float(w.get("closed_pnl")), safe_int(w.get("fills")),
+                    safe_int(w.get("active_days")), safe_float(w.get("fills_per_day")), "cached_roster",
+                    w.get("last_active", ""), w.get("linked_parent", ""), w.get("connection_type", "")
+                )
+        except Exception:
+            pass
+    if snap_path.exists():
+        try:
+            sdoc = json.loads(snap_path.read_text(encoding="utf-8"))
+            for k in ("sharp_kols", "fade_kols"):
+                for t in sdoc.get(k) or []:
+                    upsert(
+                        t.get("address", ""), t.get("cohort", "sharp" if k == "sharp_kols" else "fade"),
+                        t.get("display_name", ""), t.get("x_handle", ""), t.get("platform", ""),
+                        safe_float(t.get("closed_pnl")), safe_int(t.get("fills")),
+                        safe_int(t.get("active_days")), 0.0, "live_snapshot", now_iso
+                    )
+        except Exception:
+            pass
+
     # 1. Active 20-day local classified cohorts & active SocialFi CSVs (marked active now)
     for r in read_csv_rows(base_dir / local_cfg.get("money_making_csv", "private-socialfi-meter/money_making.csv")):
         upsert(r.get("address", ""), "sharp", r.get("name", ""), r.get("x_handle", ""), r.get("socialfi_platform", ""), safe_float(r.get("closed_pnl")), safe_int(r.get("fills")), safe_int(r.get("active_days")), safe_float(r.get("fills_per_active_day")), "socialfi_profitable", now_iso)
@@ -298,8 +326,9 @@ def main():
         days_done = set(builder_cache.get("days_done", []))
         cached_bw = builder_cache.get("wallets", {})
         tasks = []
+        b_days = max(1, args.builder_days) if days_done else max(7, args.builder_days)
         for b_addr, b_plat in builders_cfg.items():
-            for delta_d in range(1, 5):
+            for delta_d in range(1, b_days + 1):
                 day_str = (now_dt - timedelta(days=delta_d)).strftime("%Y%m%d")
                 key = f"{b_addr.lower()}:{day_str}"
                 if key not in days_done:

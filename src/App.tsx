@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Flame, HelpCircle, Layers, RefreshCw, Users } from "lucide-react";
-import type { KolSnapshot } from "./types";
+import type { HealthStatus, KolSnapshot } from "./types";
 import { formatUtcAndIst, fmtUsd, isStale } from "./utils/format";
 import { DivergenceHero } from "./components/DivergenceHero";
 import { CoinMatrixTable } from "./components/CoinMatrixTable";
@@ -15,33 +15,45 @@ const TOUR_KEY = "perpkolscan_tour_dismissed_v1";
 
 export default function App() {
   const [data, setData] = useState<KolSnapshot | null>(null);
+  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedCoinName, setSelectedCoinName] = useState<string>("BTC");
   const [activeTab, setActiveTab] = useState<SectionTab>("divergence");
   const [tourOpen, setTourOpen] = useState(false);
 
-  useEffect(() => {
-    let alive = true;
-    fetch(`${import.meta.env.BASE_URL}data/kol_snapshot.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
-      .then((json: KolSnapshot) => {
-        if (!alive) return;
-        setData(json);
-        if (json.coins?.length) {
-          const hasBtc = json.coins.find((c) => c.coin === "BTC");
-          setSelectedCoinName(hasBtc ? "BTC" : json.coins[0].coin);
-        }
-      })
-      .catch((e) => {
-        if (alive) setError(String(e));
-      });
-    return () => {
-      alive = false;
-    };
+  const loadSnapshot = useCallback(async (isInitial = false) => {
+    setRefreshing(true);
+    const bust = Date.now();
+    try {
+      const [snapRes, healthRes] = await Promise.all([
+        fetch(`${import.meta.env.BASE_URL}data/kol_snapshot.json?t=${bust}`, { cache: "no-store" }),
+        fetch(`${import.meta.env.BASE_URL}data/health.json?t=${bust}`, { cache: "no-store" }).catch(() => null),
+      ]);
+      if (!snapRes.ok) throw new Error(`HTTP ${snapRes.status}`);
+      const json: KolSnapshot = await snapRes.json();
+      setData(json);
+      setError(null);
+      if (isInitial && json.coins?.length) {
+        const hasBtc = json.coins.find((c) => c.coin === "BTC");
+        setSelectedCoinName(hasBtc ? "BTC" : json.coins[0].coin);
+      }
+      if (healthRes && healthRes.ok) {
+        const hJson: HealthStatus = await healthRes.json();
+        setHealth(hJson);
+      }
+    } catch (e) {
+      if (isInitial) setError(String(e));
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadSnapshot(true);
+    const timer = window.setInterval(() => loadSnapshot(false), 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [loadSnapshot]);
 
   const closeTour = () => {
     setTourOpen(false);
@@ -76,7 +88,8 @@ export default function App() {
   }
 
   const selectedCoin = data.coins.find((c) => c.coin === selectedCoinName) || data.coins[0];
-  const stale = isStale(data.meta.updated_at, 36);
+  const degraded = health?.status === "degraded";
+  const stale = degraded || isStale(data.meta.updated_at, 1.5);
 
   const navItems: Array<{ id: SectionTab; label: string; Icon: typeof Layers }> = [
     { id: "divergence", label: "Divergence & Entry", Icon: Layers },
@@ -117,9 +130,26 @@ export default function App() {
               <span className="text-[#59554b]">OPEN: </span>
               <strong>{fmtUsd(data.meta.total_open_notional_usd)}</strong>
             </div>
-            <div className="px-2.5 py-1 bg-[#e1ebfc] text-[#1c4ed8] border border-[#141413] font-semibold">
-              {formatUtcAndIst(data.meta.updated_at)}
+            <div
+              className={`px-2.5 py-1 border border-[#141413] font-semibold ${
+                stale
+                  ? "bg-[#fbf0db] text-[#9a5c0a]"
+                  : "bg-[#e1ebfc] text-[#1c4ed8]"
+              }`}
+              title={health ? `Pipeline: ${health.status.toUpperCase()} (${health.schedule})` : "Last snapshot time in IST"}
+            >
+              {stale ? "STALE • " : "LIVE • "}
+              {health?.last_success_ist || formatUtcAndIst(data.meta.updated_at)}
             </div>
+            <button
+              onClick={() => loadSnapshot(false)}
+              disabled={refreshing}
+              aria-label="Refresh snapshot"
+              className="riso-btn p-1.5 bg-[#faf7f0] cursor-pointer disabled:opacity-50"
+              title="Reload latest snapshot"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
+            </button>
             <button
               onClick={() => setTourOpen(true)}
               aria-label="Open quick guide"
@@ -161,7 +191,9 @@ export default function App() {
           <div className="p-3 bg-[#fbf0db] border-2 border-[#c77a14] text-xs font-mono-num flex items-center gap-2 text-[#9a5c0a]">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
-              Snapshot is older than 36 hours ({formatUtcAndIst(data.meta.updated_at)}). Check the daily pipeline timer.
+              {degraded
+                ? `Last refresh degraded (${health?.last_error || "upstream retry pending"}). Showing last good snapshot from ${health?.last_success_ist || formatUtcAndIst(data.meta.updated_at)}.`
+                : `Snapshot is older than 90 minutes (${formatUtcAndIst(data.meta.updated_at)}). Autonomous 10-minute GitHub Actions refresh is queued.`}
             </span>
           </div>
         )}

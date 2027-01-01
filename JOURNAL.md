@@ -34,3 +34,8 @@
 
 - GitHub's scheduled runs were delayed, leaving the site with old data. Replaced the single scheduled refresh with a chained workflow that refreshes every 10 minutes and starts a successor after about five hours.
 - Each successful change is committed once and deploys Pages. Failed refreshes keep the last good data. A separate cron workflow restarts the chain if it stops.
+
+## 2027-01-01 — Recovery from stalled refreshes
+
+- The first run handed over normally at 04:46 IST. The second run stopped publishing after 08:16 IST while its refresh step still showed as running. The previous watchdog ignored any run that was still active.
+- Added time limits around complete cycles and a continuous monitor that runs the watchdog every 10 minutes. The watchdog cancels stale runs before starting a replacement, and the shared concurrency group still prevents overlapping refreshes.

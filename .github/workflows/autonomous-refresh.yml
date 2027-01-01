@@ -45,24 +45,30 @@ jobs:
       cycles: ${{ steps.loop.outputs.cycles }}
     steps:
       - name: Record job start
+        timeout-minutes: 2
         run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Checkout repository
+        timeout-minutes: 3
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
 
       - name: Setup Python
+        timeout-minutes: 3
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install pipeline runtime dependency
+        timeout-minutes: 5
         run: pip install --quiet lz4
 
       - name: Restore pipeline state cache
-        uses: actions/cache@v4
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/cache/restore@v4
         with:
           path: pipeline/state
           key: perpkolscan-state-${{ github.run_id }}-${{ github.run_attempt }}
@@ -71,12 +77,22 @@ jobs:
 
       - name: Refresh data every 10 minutes
         id: loop
+        timeout-minutes: 340
         env:
           GH_TOKEN: ${{ github.token }}
           SCAN_LIMIT: ${{ inputs.scan_limit || '1600' }}
           NEXT_DUE: ${{ inputs.next_due || '' }}
           MAX_CYCLES: ${{ inputs.max_cycles || '0' }}
         run: python3 pipeline/actions_loop.py loop
+
+      - name: Save pipeline state cache
+        if: ${{ !cancelled() && steps.loop.conclusion != 'skipped' }}
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: pipeline/state
+          key: perpkolscan-state-${{ github.run_id }}-${{ github.run_attempt }}
 
   handoff:
     needs: refresh
@@ -88,6 +104,7 @@ jobs:
       actions: write
     steps:
       - name: Checkout repository
+        timeout-minutes: 3
         uses: actions/checkout@v4
         with:
           ref: main
@@ -95,6 +112,7 @@ jobs:
           persist-credentials: false
 
       - name: Start successor workflow
+        timeout-minutes: 6
         env:
           GH_TOKEN: ${{ github.token }}
           SCAN_LIMIT: ${{ inputs.scan_limit || '1600' }}

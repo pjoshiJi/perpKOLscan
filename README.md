@@ -89,9 +89,9 @@
   <img src="assets/architecture.png" alt="perpKOLscan Daily SocialFi Discovery and Hyperliquid Rescan Architecture" width="100%" />
 </p>
 
-GitHub Actions refreshes the wallets and meter every 10 minutes, commits changed data to `main`, and redeploys GitHub Pages. One workflow run keeps doing this for about five hours, then starts its next run. A separate scheduled workflow checks whether the chain is still running and restarts it if it stopped. If a refresh fails, the last good data stays published.
+GitHub Actions refreshes the wallets and meter every 10 minutes, commits the data to `main`, and redeploys GitHub Pages. One workflow run keeps doing this for about five hours, then starts its next run. A separate watchdog checks the age of the committed data, even when a refresh job still shows as running. If the data is more than 25 minutes old, it cancels the stuck run and starts a fresh one. Each refresh cycle has its own time limit. If a refresh fails, the last good data stays published.
 
-To stop automatic updates, disable both **Autonomous 10-Minute KOL Pipeline & Pages Deploy** and **perpKOLscan refresh watchdog** in the repository's Actions tab, then cancel any active refresh run. To start again, enable both workflows and run the autonomous pipeline manually on `main`.
+To stop automatic updates, disable both **Autonomous 10-Minute KOL Pipeline & Pages Deploy** and **perpKOLscan refresh watchdog** in the repository's Actions tab, then cancel any active refresh or continuous monitor run. To start again, enable both workflows and run the autonomous pipeline manually on `main`.
 
 The standalone Python pipeline in `pipeline/` can also run on Linux via two `systemd` timers (`flock`-guarded):
 

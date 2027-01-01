@@ -85,7 +85,11 @@ def sample_live_ws_traders(duration_sec: int = 18) -> tuple[set, int]:
     sock.sendall(handshake.encode())
     resp = b""
     while b"\r\n\r\n" not in resp:
-        resp += sock.recv(1024)
+        chunk = sock.recv(1024)
+        if not chunk:
+            sock.close()
+            raise EOFError("WebSocket closed during handshake")
+        resp += chunk
     if b"101" not in resp.splitlines()[0]:
         sock.close()
         return set(), 0

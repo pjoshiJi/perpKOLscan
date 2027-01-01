@@ -7,3 +7,4 @@ pipeline/state/
 pipeline/daily.log
 .vite/
 public/data/
+__pycache__/

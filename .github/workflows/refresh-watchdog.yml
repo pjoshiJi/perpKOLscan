@@ -4,6 +4,16 @@ on:
   schedule:
     - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/autonomous-refresh.yml"
+      - ".github/workflows/refresh-watchdog.yml"
+      - ".github/workflows/refresh-monitor.yml"
+      - "pipeline/**"
+  workflow_run:
+    workflows: ["Autonomous 10-Minute KOL Pipeline & Pages Deploy"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -17,16 +27,23 @@ jobs:
   watchdog:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
+        timeout-minutes: 3
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Restart refresh chain if stopped
+      - name: Restart refresh chain if stopped or stale
+        timeout-minutes: 11
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 pipeline/actions_loop.py watchdog
+          PYTHONUNBUFFERED: "1"
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+            sleep 15
+          fi
+          python3 pipeline/actions_loop.py watchdog

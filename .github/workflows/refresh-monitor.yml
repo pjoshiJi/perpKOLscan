@@ -1,0 +1,59 @@
+name: perpKOLscan continuous refresh monitor
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: "perpkolscan-monitor"
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - name: Record job start
+        timeout-minutes: 2
+        run: echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        timeout-minutes: 3
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Check refresh chain every 10 minutes
+        timeout-minutes: 312
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 pipeline/refresh_recovery.py monitor
+
+  handoff:
+    needs: monitor
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        timeout-minutes: 3
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Start successor monitor
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONITOR_RESULT: ${{ needs.monitor.result }}
+        run: python3 pipeline/refresh_recovery.py monitor-handoff

@@ -20,6 +20,9 @@ INTERVAL = 600
 LOOP_SECONDS = 5 * 3600
 CYCLE_ALLOWANCE = 12 * 60
 PIPELINE_TIMEOUT = 7 * 60
+IDLE_SUPERVISION = 10 * 60
+FULL_CYCLE_SUPERVISION = 9 * 60
+MAX_CONSECUTIVE_FAILURES = 2
 WORKFLOW = "autonomous-refresh.yml"
 NAME = "Prafull Joshi"
 EMAIL = "373247635+pjoshiJi@users.noreply.github.com"
@@ -149,6 +152,24 @@ def snapshot():
     }
 
 
+def progress(limit, phase):
+    directory = os.environ.get("PERPKOL_SUPERVISOR_DIR")
+    if directory:
+        from refresh_recovery import write_json
+        write_json(Path(directory) / "heartbeat.json", {"deadline": time.time() + limit, "phase": phase})
+
+
+def recovery_marker(value):
+    directory = os.environ.get("PERPKOL_SUPERVISOR_DIR")
+    if directory:
+        from refresh_recovery import write_json
+        path = Path(directory) / "backup.json"
+        if value is None:
+            path.unlink(missing_ok=True)
+        else:
+            write_json(path, value)
+
+
 _SCRATCH = None
 
 def scratch():
@@ -224,7 +245,7 @@ def merge_content(base, ours, theirs):
             paths.append(str(p))
         p = subprocess.run(
             ["git", "merge-file", "-p", *paths],
-            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
         )
         if p.returncode:
             raise ConflictError("Conflicting data or README change on main")
@@ -345,6 +366,11 @@ def run_pipeline():
             pass
         proc.wait()
         raise
+    # Stop any descendants left in the pipeline's process group.
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
     if code:
         raise RuntimeError(f"Refresh pipeline exited with code {code}")
 
@@ -467,6 +493,7 @@ def loop():
     initial_code = code_signature()
     publisher = Publisher()
     max_cycles = int(os.environ.get("MAX_CYCLES") or "0")
+    progress(IDLE_SUPERVISION, "starting refresh loop")
 
     # A push commit can request a one-time handoff test in its message.
     # The successor always returns to the normal run duration.
@@ -494,6 +521,7 @@ def loop():
         due = recorded_due(now)
 
     cycles = 0
+    failures = 0
     deploy_pending = False
     signal.signal(signal.SIGTERM, terminate)
 
@@ -503,6 +531,7 @@ def loop():
 
     finish()
     while True:
+        progress(IDLE_SUPERVISION, "waiting for next refresh")
         finish()
         if due + CYCLE_ALLOWANCE > deadline:
             log("Run duration reached; handing over to the next workflow")
@@ -515,6 +544,7 @@ def loop():
         code_changed = False
         last_check = time.time()
         while True:
+            progress(IDLE_SUPERVISION, "waiting for next refresh")
             try:
                 if code_signature() != initial_code:
                     code_changed = True
@@ -551,6 +581,7 @@ def loop():
         due = cycle_start + INTERVAL
         cycles += 1
         finish()
+        progress(FULL_CYCLE_SUPERVISION, f"refresh cycle {cycles}")
         log(f"Starting refresh cycle {cycles}")
 
         if publisher.pending is not None:
@@ -558,6 +589,10 @@ def loop():
                 deploy_pending = True
             else:
                 log("Previous commit is still unpublished; keeping it for the next cycle")
+                failures += 1
+                if failures >= MAX_CONSECUTIVE_FAILURES:
+                    log("Repeated publishing failures; handing over to a fresh run")
+                    break
                 if max_cycles and cycles >= max_cycles:
                     break
                 continue
@@ -576,35 +611,47 @@ def loop():
         interrupted = False
         published = False
         committed_locally = False
+        cycle_ok = False
         try:
+            state_missing = not state.exists()
             if state.exists():
                 shutil.copytree(state, state_backup)
+            saved_data = work / "data-backup"
+            saved_data.mkdir()
+            for name, content in before.items():
+                dest = saved_data / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(content)
+            recovery_marker({
+                "backup": str(state_backup), "data": str(saved_data),
+                "state_missing": state_missing,
+            })
             run_pipeline()
             after = validate(before)
 
-            if meaningful_change(before, after):
-                health_path = ROOT / "data" / "health.json"
-                health = json.loads(health_path.read_text())
-                health["next_refresh_at"] = int(due)
-                health_path.write_text(json.dumps(health, indent=2) + "\n")
-                # Keep larger data files already compact; compact the remaining
-                # JSON outputs to reduce the size of each committed snapshot.
-                for name in ("meta.json", "meter.json", "roster_stats.json"):
-                    p = ROOT / "data" / name
-                    p.write_text(json.dumps(json.loads(p.read_text()), separators=(",", ":")) + "\n")
-                after = snapshot()
-                scan_content(before, after)
-                stamp = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M IST")
-                publisher.pending = (before, after, f"data: refresh {stamp}")
-                committed_locally = True
-                published = publisher.publish()
-                if published:
-                    deploy_pending = True
-                else:
-                    log("Data commit could not be pushed; retaining it for retry")
+            # Commit every successful refresh so the site and repository show
+            # a fresh timestamp every ten minutes.
+            health_path = ROOT / "data" / "health.json"
+            health = json.loads(health_path.read_text())
+            health["next_refresh_at"] = int(due)
+            health_path.write_text(json.dumps(health, indent=2) + "\n")
+            # Keep larger data files already compact; compact the remaining
+            # JSON outputs to reduce the size of each committed snapshot.
+            for name in ("meta.json", "meter.json", "roster_stats.json"):
+                p = ROOT / "data" / name
+                p.write_text(json.dumps(json.loads(p.read_text()), separators=(",", ":")) + "\n")
+            after = snapshot()
+            scan_content(before, after)
+            stamp = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M IST")
+            publisher.pending = (before, after, f"data: refresh {stamp}")
+            committed_locally = True
+            recovery_marker(None)
+            published = publisher.publish()
+            cycle_ok = published
+            if published:
+                deploy_pending = True
             else:
-                restore(before, move_to=work / "discarded")
-                log("No meaningful data changes; no commit created")
+                log("Data commit could not be pushed; retaining it for retry")
         except BaseException as e:
             log(f"Refresh cycle failed: {type(e).__name__}: {e}")
             if not committed_locally:
@@ -615,13 +662,23 @@ def loop():
                 interrupted = True
                 raise
         finally:
+            recovery_marker(None)
             shutil.rmtree(work, ignore_errors=True)
 
         if interrupted:
             break
 
+        failures = 0 if cycle_ok else failures + 1
+        if failures >= MAX_CONSECUTIVE_FAILURES:
+            log(f"{failures} consecutive refresh cycles failed; handing over to a fresh run")
+            break
+
         if deploy_pending or pages_needs_retry():
             deploy_pending = not deploy_pages()
+
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            from refresh_recovery import ensure_monitor
+            ensure_monitor()
 
         if due <= time.time():
             # Never pile up catch-up runs if a cycle overruns.
@@ -632,6 +689,7 @@ def loop():
             log("Requested cycle limit reached; handing over to a normal successor")
             break
 
+    progress(FULL_CYCLE_SUPERVISION, "finishing refresh run")
     if publisher.pending is not None:
         if publisher.publish():
             deploy_pages()
@@ -662,40 +720,34 @@ def handoff():
     current = str(os.environ.get("GITHUB_RUN_ID", ""))
     for attempt in range(5):
         try:
-            # The current workflow holds the concurrency lock. Dispatching
-            # replaces any queued successor rather than creating a parallel run.
+            # Reuse a push-triggered or watchdog-triggered replacement.
+            others = [r for r in active_runs() if str(r["id"]) != current]
+            if others:
+                log("A successor or queued run already exists: " + ", ".join(str(r["id"]) for r in others))
+                return
             dispatch(WORKFLOW, inputs)
             return
         except Exception as e:
             log(f"Handoff attempt {attempt + 1}/5 failed: {e}")
-            try:
-                others = [r for r in active_runs() if str(r["id"]) != current]
-                if others:
-                    log("A successor or queued run already exists")
-                    return
-            except Exception as check_error:
-                log(f"Could not list active runs: {check_error}")
             if attempt < 4:
                 time.sleep(15 * (attempt + 1))
-    raise RuntimeError("Could not start successor; cron watchdog will retry")
+    raise RuntimeError("Could not start successor; watchdog will retry")
 
 
 def watchdog():
-    # If the listing fails, do not guess. Fail this watchdog and let the next
-    # scheduled check try again.
-    active = retry(active_runs, attempts=3)
-    if active:
-        ids = ", ".join(f"{r['id']} ({r['status']})" for r in active)
-        log(f"Refresh chain is active: {ids}. Nothing to do.")
-        return
-    log("No active refresh chain found; starting one")
-    dispatch(WORKFLOW, {"scan_limit": "1600"})
+    from refresh_recovery import watchdog as check
+    check()
 
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "loop"
     try:
-        {"loop": loop, "handoff": handoff, "watchdog": watchdog}[mode]()
+        import faulthandler
+        faulthandler.register(signal.SIGUSR1, all_threads=True)
+        from refresh_recovery import supervise
+        if mode == "loop":
+            sys.exit(supervise())
+        {"loop-child": loop, "handoff": handoff, "watchdog": watchdog}[mode]()
     except KeyboardInterrupt:
         log("Cancelled")
         sys.exit(130)

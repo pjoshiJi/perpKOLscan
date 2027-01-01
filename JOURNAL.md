@@ -39,3 +39,4 @@
 
 - The first run handed over normally at 04:46 IST. The second run stopped publishing after 08:16 IST while its refresh step still showed as running. The previous watchdog ignored any run that was still active.
 - Added time limits around complete cycles and a continuous monitor that runs the watchdog every 10 minutes. The watchdog cancels stale runs before starting a replacement, and the shared concurrency group still prevents overlapping refreshes.
+- Later logs showed that fetching Hyperliquid prices failed at 08:25, 08:35 and 08:45 IST. The loop was still retrying and kept the last good data. Added fallback prices from Hyperliquid market metadata.

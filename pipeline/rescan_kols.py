@@ -26,11 +26,15 @@ def hl_post(payload: dict, timeout: int = 12, retries: int = 4):
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
+            if payload.get("type") in ("allMids", "metaAndAssetCtxs"):
+                print(f"[rescan] {payload['type']} attempt {attempt + 1} failed: HTTP {e.code}", file=sys.stderr)
             if e.code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(min(8.0, (0.7 * (2 ** attempt)) + random.uniform(0.05, 0.35)))
                 continue
             return None
-        except Exception:
+        except Exception as e:
+            if payload.get("type") in ("allMids", "metaAndAssetCtxs"):
+                print(f"[rescan] {payload['type']} attempt {attempt + 1} failed: {type(e).__name__}: {e}", file=sys.stderr)
             if attempt < retries:
                 time.sleep(min(8.0, (0.5 * (2 ** attempt)) + random.uniform(0.05, 0.35)))
                 continue
@@ -327,6 +331,32 @@ def compute_fresh_moves(active_traders: list, prev_path: Path, now_iso: str):
     atomic_write_json(prev_path, {"updated_at": now_iso, "positions": curr_map})
     return moves[:40], has_prior
 
+def fetch_market_prices():
+    """Get current prices, using Hyperliquid market metadata if allMids fails."""
+    mids = hl_post({"type": "allMids"}, timeout=15, retries=2)
+    if isinstance(mids, dict) and mids:
+        return mids
+    print("[rescan] allMids unavailable; trying metaAndAssetCtxs", file=sys.stderr)
+    fallback = hl_post({"type": "metaAndAssetCtxs"}, timeout=15, retries=2)
+    prices = {}
+    try:
+        universe = fallback[0]["universe"]
+        contexts = fallback[1]
+        if len(universe) != len(contexts):
+            raise ValueError("Market metadata and prices differ in length")
+        for asset, ctx in zip(universe, contexts):
+            value = ctx.get("midPx") or ctx.get("markPx")
+            price = safe_float(value)
+            if math.isfinite(price) and price > 0:
+                prices[asset["name"]] = str(value)
+    except (TypeError, KeyError, IndexError, AttributeError, ValueError):
+        prices = {}
+    if prices:
+        print(f"[rescan] Using fallback prices for {len(prices)} markets", file=sys.stderr)
+        return prices
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description="Rescan live Hyperliquid positions for SocialFi & KOL wallets")
     parser.add_argument("--limit", type=int, default=2000)
@@ -339,7 +369,7 @@ def main():
     roster_doc = json.loads(roster_path.read_text(encoding="utf-8"))
     wallets, roster_stats = roster_doc.get("wallets", []), roster_doc.get("stats", {})
     t0 = time.time()
-    mids_raw = hl_post({"type": "allMids"}, timeout=15, retries=5)
+    mids_raw = fetch_market_prices()
     if not mids_raw or not isinstance(mids_raw, dict):
         now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         write_health("degraded", now_iso, round(time.time() - t0, 1), roster_stats.get("total_wallets", len(wallets)), 0, 0, "failed to fetch Hyperliquid allMids")

@@ -1,16 +1,16 @@
 {
   "status": "ok",
-  "last_run_at": "2027-01-02T19:16:09Z",
-  "last_run_ist": "03 Jan 2027, 12:46 AM IST",
-  "last_success_at": "2027-01-02T19:16:09Z",
-  "last_success_ist": "03 Jan 2027, 12:46 AM IST",
+  "last_run_at": "2027-01-02T19:26:08Z",
+  "last_run_ist": "03 Jan 2027, 12:56 AM IST",
+  "last_success_at": "2027-01-02T19:26:08Z",
+  "last_success_ist": "03 Jan 2027, 12:56 AM IST",
   "source": "github-actions",
   "schedule": "every 10 minutes",
-  "scan_duration_sec": 58.9,
-  "wallets_in_universe": 81389,
+  "scan_duration_sec": 58.5,
+  "wallets_in_universe": 81396,
   "wallets_scanned": 1600,
-  "active_traders": 1319,
+  "active_traders": 1315,
   "consecutive_failures": 0,
   "last_error": null,
-  "next_refresh_at": 1798917875
+  "next_refresh_at": 1798918476
 }
